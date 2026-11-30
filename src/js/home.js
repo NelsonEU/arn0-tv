@@ -5,6 +5,7 @@
     var CACHE_KEY = 'arn0.apps.v1';
     var REFRESH_AFTER_MS = 5 * 60 * 1000;
     var GRID_COLS = 5;
+    var QUICK_MAX = 23;
 
     var cfg = window.LAUNCHER_CONFIG;
     var log = DevLog.log;
@@ -24,7 +25,29 @@
         discoveredInputs: null // TV HDMI ports when prefs.inputs is still null
     };
 
-    // Hold OK on an app / console to rearrange on Home (no Settings).
+    // Per-provider "warming" flag so quickPickTile does not fire a fetch every render.
+    var quickProviderWarming = {};
+
+    // Guards the Quick picks "fetch then open a menu" steps (Radio genres, Navidrome
+    // playlists) against being triggered twice — the source menu stays interactive while
+    // its own refresh() is in flight, so a second press before anything visibly changes used
+    // to fire a second overlapping request; whichever one resolved last would then pop its
+    // menu open on top of wherever the user had already navigated to, which could leave Back
+    // pointing at the wrong place.
+    var quickMenuBusy = false;
+    function quickAsyncStep(promise, onDone) {
+        if (quickMenuBusy) return;
+        quickMenuBusy = true;
+        UI.busy(promise).then(function (value) {
+            quickMenuBusy = false;
+            onDone(value, false);
+        }, function () {
+            quickMenuBusy = false;
+            onDone(null, true);
+        });
+    }
+
+    // Hold OK on an app / console / quick pick to rearrange on Home (no Settings).
     var HOLD_MS = 600;
     var holdTimer = null;
     var holdEl = null;
@@ -32,8 +55,8 @@
     var holdDone = false;
     var rearrange = {
         active: false,
-        kind: null,   // 'app' | 'input'
-        index: -1,    // apps: row index; inputs: index in full list (incl. hidden)
+        kind: null,   // 'app' | 'input' | 'quick'
+        index: -1,    // apps / quick: row index; inputs: index in full list (incl. hidden)
         items: null,  // working copy until OK / Back
         armed: false  // false until the hold-OK key is released
     };
@@ -308,6 +331,185 @@
         return wrap;
     }
 
+    function liveProviderShortName(key) {
+        return {
+            bing: 'Bing', nasa: 'NASA', wikimedia: 'Wiki', wallhaven: 'Wallhaven',
+            unsplash: 'Unsplash', immich: 'Immich', photos: 'Photos', mix: 'Mix'
+        }[key] || String(key || 'Live');
+    }
+
+    function quickPickLabel(item) {
+        if (item.type === 'background') {
+            return { photo: 'Photo', live: 'Live', off: 'Off' }[item.mode] || item.label || 'Background';
+        }
+        if (item.type === 'live-provider') return liveProviderShortName(item.provider);
+        if (item.type === 'console') return item.label || ('HDMI ' + item.hdmi);
+        if (item.type === 'screensaver') return 'Screen Saver';
+        if (item.type === 'samsung-home') return 'Samsung';
+        return item.label || 'Shortcut';
+    }
+
+    // Fuller description used in the Settings management list (the Home tile label is one word).
+    function quickPickFullLabel(item) {
+        if (item.type === 'app') return 'App · ' + (item.label || 'App');
+        if (item.type === 'radio') {
+            return (isCustomRadio(item) ? 'Your list · ' : 'Radio Record · ') + (item.label || 'Station');
+        }
+        if (item.type === 'radio-list') return 'Your list · all streams';
+        if (item.type === 'soma') return 'SomaFM · ' + (item.label || 'Station');
+        if (item.type === 'playlist') return 'Playlist · ' + (item.label || 'Playlist');
+        if (item.type === 'live-provider') return 'Live photos · ' + liveProviderShortName(item.provider);
+        if (item.type === 'console') return 'Console · ' + (item.label || 'HDMI ' + item.hdmi);
+        if (item.type === 'background') {
+            return 'Background · ' + ({ photo: 'Photo', live: 'Live', off: 'Off' }[item.mode] || item.label || '');
+        }
+        if (item.type === 'screensaver') return 'Screen Saver';
+        if (item.type === 'samsung-home') return 'Samsung Home';
+        return item.label || 'Shortcut';
+    }
+
+    function quickPickBadge(item) {
+        if (item.type === 'app') return 'APP';
+        if (item.type === 'radio') return isCustomRadio(item) ? 'URL' : 'RADIO RECORD';
+        if (item.type === 'radio-list') return 'LIST';
+        if (item.type === 'soma') return 'SOMAFM';
+        if (item.type === 'playlist') return 'MUSIC';
+        if (item.type === 'live-provider') return 'LIVE';
+        if (item.type === 'console') return 'HDMI ' + item.hdmi;
+        if (item.type === 'background') {
+            return { photo: 'LOCAL', live: 'LIVE', off: 'OFF' }[item.mode] || 'BG';
+        }
+        if (item.type === 'screensaver') return '';
+        if (item.type === 'samsung-home') return '';
+        return 'SHORTCUT';
+    }
+
+    function isCustomRadio(item) {
+        return item.type === 'radio' && String(item.id || '').indexOf('custom:') === 0;
+    }
+
+    function quickPickColor(item) {
+        if (item.type === 'radio') return isCustomRadio(item) ? '#2d6f73' : '#3d4f87';
+        if (item.type === 'radio-list') return '#1f6e52';
+        if (item.type === 'soma') return '#7a3d8f';
+        if (item.type === 'playlist') return '#80532d';
+        if (item.type === 'live-provider') return '#28667c';
+        if (item.type === 'background') {
+            return { photo: '#326956', live: '#2c6077', off: '#454951' }[item.mode] || '#454951';
+        }
+        if (item.type === 'screensaver') return '#463a7a';
+        if (item.type === 'samsung-home') return '#1f4e8c';
+        return 'hsl(' + hue(item.label || item.type) + ',32%,28%)';
+    }
+
+    function warmQuickProviderPreview(key) {
+        if (!key || quickProviderWarming[key]) return;
+        if (!window.LiveWallpaper || !LiveWallpaper.warmProviderPreview) return;
+        quickProviderWarming[key] = true;
+        LiveWallpaper.warmProviderPreview(key).then(function (preview) {
+            quickProviderWarming[key] = false;
+            // A thumbnail landing only needs to repaint the Quick picks row, not the whole
+            // Home screen (apps row, console artwork, etc.) — avoids rebuilding dozens of
+            // unrelated tiles for a single cached photo.
+            if (preview && shelfMode() === 'quick' && UI.isVisible('home')) renderQuickRow();
+        }, function () { quickProviderWarming[key] = false; });
+    }
+
+    function quickPickTile(item, index) {
+        var wrap = el('div', 'quick-item');
+        var face;
+        if (item.type === 'app') {
+            var app = state.apps.find(function (a) { return a.id === item.id; });
+            var appItem = {
+                kind: 'app',
+                id: item.id,
+                label: item.label || (app && app.name) || 'App',
+                brand: app ? findBrand(app) : findBrand(item.brand || ''),
+                iconPath: app && app.iconPath || ''
+            };
+            face = tileFace(appItem);
+        } else if (item.type === 'console') {
+            var brand = findBrand(item.brand || '') || { bg: '#2a2f3a', fg: '#fff', mark: null };
+            face = el('div', 'tile quick-tile quick-tile-console');
+            face.style.background = glassBg(consoleTileBg(item, brand.bg), 0.62);
+            if (brand.mark) face.appendChild(markEl(brand, { pad: true }));
+            else if (brand.text) {
+                var consoleWord = el('div', 'wordmark', brand.text);
+                consoleWord.style.color = brand.fg || '#fff';
+                face.appendChild(consoleWord);
+            }
+        } else {
+            face = el('div', 'tile quick-tile quick-tile-' + item.type);
+            var somaIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13a1 1 0 0 1 1-1c6.1 0 11 4.9 11 11a1 1 0 1 1-2 0c0-5-4-9-9-9a1 1 0 0 1-1-1z"/><path d="M3 8a1 1 0 0 1 1-1c8.8 0 16 7.2 16 16a1 1 0 1 1-2 0C18 15.6 11.4 9 3 9H3a1 1 0 0 1 0-1z"/><circle cx="4" cy="20" r="2"/></svg>';
+            var icons = {
+                radio: somaIcon,
+                'radio-list': somaIcon,
+                soma: somaIcon,
+                playlist: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h9v1.8H3zm0 4h9v1.8H3zm0 4h7v1.8H3zm13-7.5 5-1v8.2a1.6 1.6 0 1 1-1.4-1.6V7l-2 .4v5.3a1.6 1.6 0 1 1-1.4-1.6V5.5z"/></svg>',
+                background: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5H3v14h18zM5 7h14v10H5zm2 8 3.2-4 2.4 3 1.8-2 2.6 3z"/><circle cx="9" cy="10" r="1.2"/></svg>',
+                'live-provider': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5H3v14h18zM5 7h14v10H5zm2 8 3.2-4 2.4 3 1.8-2 2.6 3z"/><circle cx="9" cy="10" r="1.2"/><path d="M17.5 3.5a3 3 0 0 0-2.9 2.4A2.2 2.2 0 0 0 15.2 10h4.5a1.8 1.8 0 0 0 .1-3.6 2.5 2.5 0 0 0-2.3-2.9z"/></svg>',
+                screensaver: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 3.1a9 9 0 1 0 7.7 13.6A7.4 7.4 0 0 1 13.2 3.1z"/></svg>',
+                'samsung-home': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5 3 10v10.5h6v-6h6v6h6V10z"/></svg>'
+            };
+            var graphic = icons[item.type] || icons.background;
+            if (item.type === 'background' && item.mode === 'live') {
+                graphic = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/><path d="M10 12v4l3-2z"/></svg>';
+            } else if (item.type === 'background' && item.mode === 'off') {
+                graphic = '<svg class="quick-off-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+            }
+            face.style.background = glassBg(quickPickColor(item));
+            face.innerHTML = graphic;
+            var image = '';
+            if (item.type === 'background' && (item.mode === 'photo' || item.mode === 'live')) {
+                var preview = item.mode === 'live' ? liveBackgroundPreview() : localBackgroundPreview();
+                image = preview && (preview.thumb || preview.file);
+                if (item.mode === 'live' && !image) {
+                    var liveProv = (Prefs.get().wallpaper.liveProvider) || 'mix';
+                    var validProv = liveProv !== 'mix' && window.LiveRoster && LiveRoster.sourceConfigured &&
+                        LiveRoster.sourceConfigured(liveProv);
+                    if (!validProv) {
+                        var enabled = (window.LiveRoster && LiveRoster.enabledSourceKeys
+                            ? LiveRoster.enabledSourceKeys() : []) || [];
+                        liveProv = enabled[0] || 'bing';
+                    }
+                    warmQuickProviderPreview(liveProv);
+                }
+            } else if (item.type === 'live-provider') {
+                var livePreview = window.LiveWallpaper && LiveWallpaper.providerPreview
+                    ? LiveWallpaper.providerPreview(item.provider) : null;
+                image = (livePreview && (livePreview.thumb || livePreview.file)) || item.preview || '';
+                if (String(image).indexOf('blob:') === 0) image = '';
+                if (!image) warmQuickProviderPreview(item.provider);
+            }
+            if (image) {
+                var img = el('img', 'quick-home-thumb');
+                img.alt = '';
+                img.src = image;
+                img.onerror = function () { img.classList.add('hidden'); };
+                face.appendChild(img);
+            }
+        }
+        face.classList.add('quick-tile');
+        var badgeText = quickPickBadge(item);
+        if (badgeText) face.appendChild(el('span', 'quick-home-badge', badgeText));
+        wrap.appendChild(face);
+        var labelWrap = el('div', 'label');
+        labelWrap.appendChild(el('span', 'label-text', quickPickLabel(item)));
+        wrap.appendChild(labelWrap);
+        wrap._item = { kind: 'quick-pick', pick: item, index: index };
+        return wrap;
+    }
+
+    function addQuickPickTile() {
+        var wrap = el('div', 'quick-item quick-add');
+        var face = el('div', 'tile quick-tile add-tile');
+        face.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
+        wrap.appendChild(face);
+        wrap.appendChild(el('div', 'label', 'Add shortcut'));
+        wrap._item = { kind: 'quick-pick-add' };
+        return wrap;
+    }
+
     // Small tile used in Settings lists.
     function miniTile(item) {
         var wrap = el('div', 'mini');
@@ -380,15 +582,23 @@
         return wrap;
     }
 
-    // Shrink console name font until it fits one line (floor at 18px).
+    // Shrink console name font until it fits one line (floor at 18px). Estimates the new size
+    // from the overflow ratio in one shot instead of stepping down 1px at a time — each step
+    // forces a synchronous layout (read scrollWidth → write fontSize → read again), so a tile
+    // that needs the floor size could force a dozen reflows; this needs at most two.
     function fitConsoleName(el) {
         if (!el) return;
         el.style.fontSize = '';
         var size = parseFloat(getComputedStyle(el).fontSize) || 30;
         var min = 18;
-        while (size > min && el.scrollWidth > el.clientWidth + 1) {
-            size -= 1;
-            el.style.fontSize = size + 'px';
+        var over = el.scrollWidth - el.clientWidth;
+        if (over <= 1 || size <= min) return;
+        var ratio = el.clientWidth / el.scrollWidth;
+        size = Math.max(min, Math.floor(size * ratio));
+        el.style.fontSize = size + 'px';
+        // Rounding/kerning can leave it still a hair too wide — one more step covers it.
+        if (size > min && el.scrollWidth > el.clientWidth + 1) {
+            el.style.fontSize = (size - 1) + 'px';
         }
     }
 
@@ -449,6 +659,358 @@
         renderHome();
     }
 
+    function shelfMode() {
+        var mode = Prefs.get().shelfMode;
+        return mode === 'quick' || mode === 'hidden' ? mode : 'consoles';
+    }
+
+    function setShelfMode(mode) {
+        Prefs.get().shelfMode = ['consoles', 'quick', 'hidden'].indexOf(mode) >= 0 ? mode : 'consoles';
+        Prefs.save();
+        renderHome();
+    }
+
+    function quickCols() {
+        var appCols = window.Appearance && Appearance.gridCols ? Appearance.gridCols() : 5;
+        return appCols * 2;
+    }
+
+    function quickPicks() {
+        return Array.isArray(Prefs.get().quickPicks) ? Prefs.get().quickPicks : [];
+    }
+
+    // Settings → Home → Quick picks: a plain list with Remove, for managing without going to Home.
+    // ---------- Settings → Home → Quick picks: a dedicated list with hold-OK to move,
+    // mirroring the Home tile convention (tap = act, hold = pick up, ▲▼ = move, OK/Back = drop).
+    var qpMoveIndex = -1;
+    var qpHoldTimer = null;
+    var qpHoldFired = false;
+
+    function quickPickManageLi(item, index) {
+        var li = el('li', 'setting-row setting-row-action');
+        li.appendChild(el('span', 'setting-label', quickPickFullLabel(item)));
+        li._item = { kind: 'quick-pick-manage', index: index };
+        return li;
+    }
+
+    function renderQuickPickManageList() {
+        var list = $('quick-pick-manage-list');
+        if (!list) return;
+        list.innerHTML = '';
+        var addLi = el('li', 'setting-row setting-row-action');
+        addLi.appendChild(el('span', 'setting-label', 'Add shortcut'));
+        addLi._item = { kind: 'quick-pick-add' };
+        list.appendChild(addLi);
+        quickPicks().forEach(function (item, i) {
+            var li = quickPickManageLi(item, i);
+            if (i === qpMoveIndex) li.classList.add('moving');
+            list.appendChild(li);
+        });
+    }
+
+    function registerQuickPickManage() {
+        UI.register('quick-pick-manage', {
+            el: $('quick-pick-manage'),
+            wrap: true,
+            onShow: function () {
+                qpMoveIndex = -1;
+                renderQuickPickManageList();
+            },
+            rows: function () {
+                return UI.children($('quick-pick-manage-list')).map(function (li) { return [li]; });
+            },
+            onBack: function () {
+                if (qpMoveIndex >= 0) {
+                    qpMoveIndex = -1;
+                    renderQuickPickManageList();
+                    UI.refresh();
+                    return true;
+                }
+                return false;
+            },
+            onFocus: function () {
+                if (UI.refreshHints) UI.refreshHints();
+            },
+            onKey: function (k) {
+                if (k === KEY.ENTER) {
+                    if (qpHoldTimer || qpHoldFired) return true;
+                    var focused = document.querySelector('#quick-pick-manage .focused');
+                    var item = focused && focused._item;
+                    if (!item) return false;
+                    if (item.kind === 'quick-pick-add') {
+                        quickPickerRoot();
+                        return true;
+                    }
+                    if (qpMoveIndex === item.index) {
+                        qpMoveIndex = -1;
+                        renderQuickPickManageList();
+                        UI.refresh();
+                        if (window.Sound) Sound.play('ok');
+                        return true;
+                    }
+                    qpHoldFired = false;
+                    qpHoldTimer = setTimeout(function () {
+                        qpHoldTimer = null;
+                        qpHoldFired = true;
+                        qpMoveIndex = item.index;
+                        renderQuickPickManageList();
+                        var row = UI.children($('quick-pick-manage-list'))[item.index + 1];
+                        if (row) UI.focusOn(row);
+                        if (window.Sound) Sound.play('ok');
+                    }, HOLD_MS);
+                    return true;
+                }
+                if (k === KEY.UP || k === KEY.DOWN) {
+                    if (qpMoveIndex < 0) return false;
+                    var list = quickPicks();
+                    var dir = k === KEY.UP ? -1 : 1;
+                    var to = qpMoveIndex + dir;
+                    if (to < 0 || to >= list.length) {
+                        if (window.Sound) Sound.play('edge');
+                        return true;
+                    }
+                    moveQuickPick(qpMoveIndex, to);
+                    qpMoveIndex = to;
+                    renderQuickPickManageList();
+                    var row2 = UI.children($('quick-pick-manage-list'))[to + 1];
+                    if (row2) UI.focusOn(row2);
+                    return true;
+                }
+                if (k === KEY.LEFT) {
+                    if (qpMoveIndex >= 0) return true;
+                    UI.back();
+                    return true;
+                }
+                return false;
+            },
+            hints: function () {
+                if (qpMoveIndex >= 0) return [['▲▼', 'Move'], ['OK / Back', 'Drop']];
+                return [['OK', 'Remove'], ['Hold OK', 'Move'], ['◀', 'Back']];
+            }
+        });
+        document.addEventListener('keyup', function (e) {
+            if (e.keyCode !== KEY.ENTER) return;
+            if (!UI.isVisible('quick-pick-manage')) return;
+            if (qpHoldTimer) {
+                clearTimeout(qpHoldTimer);
+                qpHoldTimer = null;
+                var focused = document.querySelector('#quick-pick-manage .focused');
+                var item = focused && focused._item;
+                if (item && item.kind === 'quick-pick-manage') confirmRemoveQuickPickAt(item.index);
+            }
+            qpHoldFired = false;
+        });
+    }
+
+    function moveQuickPick(from, to) {
+        var list = quickPicks().slice();
+        if (to < 0 || to >= list.length) return;
+        var item = list.splice(from, 1)[0];
+        list.splice(to, 0, item);
+        setQuickPicks(list);
+        if (window.Sound) Sound.play('move');
+    }
+
+    function confirmRemoveQuickPickAt(index) {
+        var list = quickPicks();
+        var item = list[index];
+        if (!item) return;
+        UI.menu('Remove ' + quickPickFullLabel(item) + '?', [
+            { label: 'Cancel', kind: 'action', current: true },
+            {
+                label: 'Remove',
+                kind: 'danger',
+                run: function () {
+                    var next = quickPicks().slice();
+                    next.splice(index, 1);
+                    setQuickPicks(next);
+                    UI.toast('Removed');
+                    if (window.Sound) Sound.play('ok');
+                    renderQuickPickManageList();
+                    if (UI.isVisible('quick-pick-manage')) UI.refresh();
+                }
+            }
+        ]);
+    }
+
+    function setQuickPicks(list) {
+        Prefs.get().quickPicks = list.slice(0, QUICK_MAX);
+        Prefs.save();
+        renderHome();
+    }
+
+    // ---------- Settings → Home → Consoles: same hold-OK-to-move convention as Quick picks,
+    // but a quick OK opens the full console Options menu (Rename / Logo / Color / Opens /
+    // Remove) instead of a bare Remove — editing a console is more common here than deleting it.
+    var cmMoveIndex = -1;
+    var cmHoldTimer = null;
+    var cmHoldFired = false;
+
+    function consoleManageLi(input, index) {
+        var li = el('li', 'setting-row setting-row-action');
+        li.appendChild(el('span', 'setting-label', input.label || ('HDMI ' + input.hdmi)));
+        li.appendChild(el('span', 'setting-value',
+            'HDMI ' + input.hdmi + (input.hidden ? ' · hidden' : '')));
+        li._item = { kind: 'console-manage', index: index };
+        return li;
+    }
+
+    function renderConsoleManageList() {
+        var list = $('console-manage-list');
+        if (!list) return;
+        list.innerHTML = '';
+        var addLi = el('li', 'setting-row setting-row-action');
+        addLi.appendChild(el('span', 'setting-label', 'Add console'));
+        addLi._item = { kind: 'console-add' };
+        list.appendChild(addLi);
+        inputs().forEach(function (input, i) {
+            var li = consoleManageLi(input, i);
+            if (i === cmMoveIndex) li.classList.add('moving');
+            list.appendChild(li);
+        });
+    }
+
+    function moveConsole(from, to) {
+        var list = inputs().slice();
+        if (to < 0 || to >= list.length) return;
+        var item = list.splice(from, 1)[0];
+        list.splice(to, 0, item);
+        setInputs(list);
+        if (window.Sound) Sound.play('move');
+    }
+
+    function registerConsoleManage() {
+        UI.register('console-manage', {
+            el: $('console-manage'),
+            wrap: true,
+            onShow: function () {
+                cmMoveIndex = -1;
+                renderConsoleManageList();
+            },
+            rows: function () {
+                return UI.children($('console-manage-list')).map(function (li) { return [li]; });
+            },
+            onBack: function () {
+                if (cmMoveIndex >= 0) {
+                    cmMoveIndex = -1;
+                    renderConsoleManageList();
+                    UI.refresh();
+                    return true;
+                }
+                return false;
+            },
+            onFocus: function () {
+                if (UI.refreshHints) UI.refreshHints();
+            },
+            onKey: function (k) {
+                if (k === KEY.ENTER) {
+                    if (cmHoldTimer || cmHoldFired) return true;
+                    var focused = document.querySelector('#console-manage .focused');
+                    var item = focused && focused._item;
+                    if (!item) return false;
+                    if (item.kind === 'console-add') {
+                        if (window.SettingsConsoles && SettingsConsoles.add) {
+                            SettingsConsoles.add(function () {
+                                renderConsoleManageList();
+                                if (UI.isVisible('console-manage')) UI.refresh();
+                            });
+                        }
+                        return true;
+                    }
+                    if (cmMoveIndex === item.index) {
+                        cmMoveIndex = -1;
+                        renderConsoleManageList();
+                        UI.refresh();
+                        if (window.Sound) Sound.play('ok');
+                        return true;
+                    }
+                    cmHoldFired = false;
+                    cmHoldTimer = setTimeout(function () {
+                        cmHoldTimer = null;
+                        cmHoldFired = true;
+                        cmMoveIndex = item.index;
+                        renderConsoleManageList();
+                        var row = UI.children($('console-manage-list'))[item.index + 1];
+                        if (row) UI.focusOn(row);
+                        if (window.Sound) Sound.play('ok');
+                    }, HOLD_MS);
+                    return true;
+                }
+                if (k === KEY.UP || k === KEY.DOWN) {
+                    if (cmMoveIndex < 0) return false;
+                    var list = inputs();
+                    var dir = k === KEY.UP ? -1 : 1;
+                    var to = cmMoveIndex + dir;
+                    if (to < 0 || to >= list.length) {
+                        if (window.Sound) Sound.play('edge');
+                        return true;
+                    }
+                    moveConsole(cmMoveIndex, to);
+                    cmMoveIndex = to;
+                    renderConsoleManageList();
+                    var row2 = UI.children($('console-manage-list'))[to + 1];
+                    if (row2) UI.focusOn(row2);
+                    return true;
+                }
+                if (k === KEY.LEFT) {
+                    if (cmMoveIndex >= 0) return true;
+                    UI.back();
+                    return true;
+                }
+                return false;
+            },
+            hints: function () {
+                if (cmMoveIndex >= 0) return [['▲▼', 'Move'], ['OK / Back', 'Drop']];
+                return [['OK', 'Options'], ['Hold OK', 'Move'], ['◀', 'Back']];
+            }
+        });
+        document.addEventListener('keyup', function (e) {
+            if (e.keyCode !== KEY.ENTER) return;
+            if (!UI.isVisible('console-manage')) return;
+            if (cmHoldTimer) {
+                clearTimeout(cmHoldTimer);
+                cmHoldTimer = null;
+                var focused = document.querySelector('#console-manage .focused');
+                var item = focused && focused._item;
+                if (item && item.kind === 'console-manage' &&
+                    window.SettingsConsoles && SettingsConsoles.openMenu) {
+                    SettingsConsoles.openMenu(item.index);
+                }
+            }
+            cmHoldFired = false;
+        });
+    }
+
+    function quickCapacity() {
+        return QUICK_MAX;
+    }
+
+    function addQuickPick(item) {
+        if (!item || !item.type) return;
+        var list = quickPicks().slice();
+        var key = item.type === 'app' ? item.id
+            : (item.type === 'background' ? item.mode
+                : (item.type === 'live-provider' ? item.provider
+                    : (item.type === 'console' ? item.hdmi : item.id)));
+        if (list.some(function (pick) {
+            var other = pick.type === 'background' ? pick.mode
+                : (pick.type === 'live-provider' ? pick.provider
+                    : (pick.type === 'console' ? pick.hdmi : pick.id));
+            return pick.type === item.type && other === key;
+        })) {
+            UI.toast('Already in Quick picks');
+            return;
+        }
+        if (list.length >= quickCapacity()) {
+            UI.toast('Quick picks is full');
+            return;
+        }
+        list.push(item);
+        setQuickPicks(list);
+        UI.toast('Added ' + (item.label || 'shortcut'));
+        if (window.Sound) Sound.play('ok');
+    }
+
     // Entries shown on Home: edited list from Settings, else config.js.
     function homeEntries() {
         return Prefs.get().home || cfg.apps || [];
@@ -486,6 +1048,11 @@
         return inputs();
     }
 
+    function quickPicksForHome() {
+        if (rearrange.active && rearrange.kind === 'quick') return rearrange.items;
+        return quickPicks();
+    }
+
     function appsCols() {
         return window.Appearance && Appearance.gridCols ? Appearance.gridCols() : 5;
     }
@@ -504,6 +1071,11 @@
         var kids = UI.children($('apps-row'));
         if (homeAppRows() > 1) return UI.chunk(kids, appsCols());
         return [kids];
+    }
+
+    // Quick picks is a single horizontally-scrolling row (like Apps/Consoles) — no wrap.
+    function quickFocusRows() {
+        return [UI.children($('inputs-row'))];
     }
 
     // Content width inside .row-viewport (excludes focus pad).
@@ -550,18 +1122,47 @@
         bindShelfMore($('inputs-row'));
     }
 
+    // Rebuilds only the Quick picks row (used when a thumbnail finishes warming — repainting
+    // the whole Home screen for that would rebuild the apps row and console artwork too).
+    function renderQuickRow() {
+        if (shelfMode() !== 'quick') return;
+        var row2 = $('inputs-row');
+        if (!row2) return;
+        row2.innerHTML = '';
+        quickPicksForHome().forEach(function (pick, i) { row2.appendChild(quickPickTile(pick, i)); });
+        if (quickPicksForHome().length < quickCapacity()) {
+            row2.appendChild(addQuickPickTile(false));
+        }
+        applyMovingClass();
+        if (UI.isVisible('home')) UI.refresh();
+    }
+
     function renderHome() {
         var row2 = $('inputs-row');
+        var section2 = $('inputs-section');
+        var mode = shelfMode();
         row2.innerHTML = '';
         var consoling = rearrange.active && rearrange.kind === 'input';
         var visible = [];
         inputsForHome().forEach(function (input) {
             if (!input.hidden) visible.push(input);
         });
-        visible.forEach(function (input) { row2.appendChild(inputTile(input)); });
         var empty = !visible.length && !consoling;
         var reserveAdd = empty && !consoling;
         var multi = homeAppRows() > 1;
+
+        if (mode === 'consoles') {
+            row2.className = 'row-track';
+            visible.forEach(function (input) { row2.appendChild(inputTile(input)); });
+        } else if (mode === 'quick') {
+            row2.className = 'row-track quick-grid';
+            quickPicksForHome().forEach(function (pick, i) { row2.appendChild(quickPickTile(pick, i)); });
+            if (quickPicksForHome().length < quickCapacity()) {
+                row2.appendChild(addQuickPickTile(false));
+            }
+        } else {
+            row2.className = 'row-track';
+        }
 
         var items = appsForHome();
         if (!items.length) {
@@ -571,17 +1172,22 @@
         }
 
         var home = $('home');
-        if (home) home.classList.toggle('home-apps-multi', multi);
+        if (home) {
+            home.classList.toggle('home-apps-multi', multi);
+        }
 
         var row = $('apps-row');
         row.className = multi ? 'home-apps-grid grid' : 'row-track';
         if (UI.resetScroll) UI.resetScroll(row);
+        if (UI.resetScroll) UI.resetScroll(row2);
         row.innerHTML = '';
         items.forEach(function (item) { row.appendChild(appTile(item)); });
         row.appendChild(allAppsTile());
-        if (!empty && !consoling) row2.appendChild(addConsoleTile(false));
+        if (mode === 'consoles' && !empty && !consoling) row2.appendChild(addConsoleTile(false));
         if (reserveAdd) row.appendChild(addConsoleTile(true));
-        $('inputs-section').classList.toggle('hidden', empty);
+        section2.classList.toggle('hidden', mode === 'hidden' || (mode === 'consoles' && empty));
+        section2.classList.toggle('quick-picks', mode === 'quick');
+        section2.querySelector('h2').textContent = mode === 'quick' ? 'Quick picks' : 'Consoles';
         applyMovingClass();
         applyInputStatus();
         syncAllShelfMore();
@@ -610,12 +1216,14 @@
     }
 
     function canRearrange(item) {
-        return item && (item.kind === 'app' || item.kind === 'tvsettings' || item.kind === 'input');
+        return item && (item.kind === 'app' || item.kind === 'tvsettings' ||
+            item.kind === 'input' || item.kind === 'quick-pick');
     }
 
     function rearrangeIndexFor(el) {
         var item = el && el._item;
         if (!canRearrange(item)) return -1;
+        if (item.kind === 'quick-pick') return item.index;
         if (item.kind === 'input') {
             var list = inputsForHome();
             for (var i = 0; i < list.length; i++) {
@@ -650,6 +1258,9 @@
         if (!rearrange.active) return null;
         if (rearrange.kind === 'app') {
             return UI.children($('apps-row'))[rearrange.index] || null;
+        }
+        if (rearrange.kind === 'quick') {
+            return UI.children($('inputs-row'))[rearrange.index] || null;
         }
         var list = rearrange.items || [];
         var vis = -1;
@@ -686,7 +1297,9 @@
             holdEl = null;
             var idx = rearrangeIndexFor(target);
             if (idx < 0) return;
-            beginRearrange(target._item.kind === 'input' ? 'input' : 'app', idx);
+            var kind = target._item.kind === 'input' ? 'input'
+                : (target._item.kind === 'quick-pick' ? 'quick' : 'app');
+            beginRearrange(kind, idx);
         }, HOLD_MS);
     }
 
@@ -700,6 +1313,8 @@
             if (!rearrange.items.length) {
                 rearrange.items = Apps.allSorted(state.apps, false).slice(0, 8);
             }
+        } else if (kind === 'quick') {
+            rearrange.items = quickPicks().map(function (item) { return Object.assign({}, item); });
         } else {
             // Shallow-copy each console so colour / method / etc. survive OK.
             rearrange.items = inputs().map(function (inp) {
@@ -725,6 +1340,7 @@
         var items = rearrange.items;
         endRearrange();
         if (kind === 'app') setHomeItems(items);
+        else if (kind === 'quick') setQuickPicks(items);
         else setInputs(items);
         if (UI.refreshHints) UI.refreshHints();
         if (window.Sound) Sound.play('ok');
@@ -747,7 +1363,7 @@
     function rearrangeMove(dc) {
         if (!rearrange.active || !rearrange.items) return true;
         var items = rearrange.items;
-        if (rearrange.kind === 'app') {
+        if (rearrange.kind === 'app' || rearrange.kind === 'quick') {
             var n = items.length;
             if (n < 2) return true;
             var to = (rearrange.index + dc + n) % n;
@@ -792,12 +1408,19 @@
     function rearrangeRemoveApply() {
         if (!rearrange.active || !rearrange.items) return;
         var items = rearrange.items;
-        if (rearrange.kind === 'app') {
-            if (items.length <= 1) return;
-            var next = rearrange.index;
+        if (rearrange.kind === 'app' || rearrange.kind === 'quick') {
+            if (rearrange.kind === 'app' && items.length <= 1) return;
             items.splice(rearrange.index, 1);
-            if (next >= items.length) next = items.length - 1;
-            rearrange.index = next;
+            if (rearrange.index >= items.length) rearrange.index = items.length - 1;
+            if (rearrange.index < 0) {
+                var wasQuick = rearrange.kind === 'quick';
+                endRearrange();
+                if (wasQuick) setQuickPicks(items);
+                else renderHome();
+                if (UI.refreshHints) UI.refreshHints();
+                if (window.Sound) Sound.play('ok');
+                return;
+            }
         } else {
             var pos = rearrange.index;
             if (pos < 0 || pos >= items.length) return;
@@ -830,7 +1453,7 @@
         }
         var item = items[idx];
         var name = (item && (item.label || item.name || item.title)) ||
-            (rearrange.kind === 'app' ? 'this app' : 'this console');
+            (rearrange.kind === 'app' ? 'this app' : (rearrange.kind === 'quick' ? 'this shortcut' : 'this console'));
         var title = rearrange.kind === 'app'
             ? ('Remove ' + name + ' from Home?')
             : ('Remove ' + name + '?');
@@ -864,6 +1487,48 @@
         return true;
     }
 
+    // A console Quick pick caches its own label/brand/color/method at add time (so the shelf
+    // can render without re-reading the console list); editing the real console here keeps
+    // that cached copy in sync, and drops the shortcut if the console itself was removed.
+    function openConsoleOptionsForQuick() {
+        if (!rearrange.active || rearrange.kind !== 'quick' || rearrange.index < 0) return true;
+        var qitem = rearrange.items[rearrange.index];
+        if (!qitem || qitem.type !== 'console') return true;
+        if (!window.SettingsConsoles || !SettingsConsoles.openMenu) return true;
+        var consoles = inputs();
+        var ci = consoles.findIndex(function (c) { return c.hdmi === qitem.hdmi; });
+        if (ci < 0) {
+            UI.toast('That console no longer exists');
+            return true;
+        }
+        var quickIndex = rearrange.index;
+        SettingsConsoles.openMenu(ci, {
+            apply: function (list) {
+                setInputs(list);
+                var updated = list[ci];
+                var items = rearrange.items;
+                if (updated) {
+                    items[quickIndex] = Object.assign({}, items[quickIndex], {
+                        hdmi: updated.hdmi,
+                        label: updated.label,
+                        brand: updated.brand,
+                        color: updated.color,
+                        method: updated.method
+                    });
+                    rearrange.index = quickIndex;
+                } else {
+                    // Removed from Options → Remove: the shortcut has nothing left to point at.
+                    items.splice(quickIndex, 1);
+                    rearrange.index = pickVisibleIndex(items, quickIndex);
+                }
+                renderHome();
+                if (rearrange.index >= 0) focusRearrangeTile();
+                else if (UI.refreshHints) UI.refreshHints();
+            }
+        });
+        return true;
+    }
+
     function isTopChrome(el) {
         if (!el) return false;
         return isMusicControl(el) || el === $('gear');
@@ -875,11 +1540,419 @@
             || el === $('music-btn-next');
     }
 
+    function quickMenuMini(kind, variant, imageUrl) {
+        var mini = el('div', 'mini');
+        var tile = el('div', 'tile quick-menu-mini quick-menu-' + kind);
+        var icons = {
+            app: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>',
+            radio: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-5.7 16l1.3-1.6A7 7 0 1 1 19 12h2a9 9 0 0 0-9-9zm-1 12v6l5-3z"/></svg>',
+            playlist: '<svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 5h12v2H4zm0 5h9v2H4zm14-1 4 3-4 3z"/></svg>',
+            background: '<svg viewBox="0 0 24 24"><path d="M21 19V5H3v14h18zM5 7h14v10H5zm2 8 3.2-4 2.4 3 1.8-2 2.6 3z"/><circle cx="9" cy="10" r="1.2"/></svg>'
+        };
+        var graphic = icons[kind] || icons.background;
+        if (kind === 'background' && variant === 'live') {
+            graphic = '<svg viewBox="0 0 24 24"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9zm0-2a2.5 2.5 0 0 1 .2-5 4.5 4.5 0 0 1 8.7-.7 2 2 0 0 1 2.7 2.2 2 2 0 0 1 .4 3.5z"/><path d="M10 12v4l3-2z"/></svg>';
+        } else if (kind === 'background' && variant === 'off') {
+            graphic = '<svg class="quick-off-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+        }
+        tile.style.background = glassBg(quickPickColor({ type: 'background', mode: variant }));
+        tile.innerHTML = graphic;
+        if (imageUrl) {
+            var img = el('img', 'quick-menu-thumb');
+            img.alt = '';
+            img.src = imageUrl;
+            img.onerror = function () { img.classList.add('hidden'); };
+            tile.appendChild(img);
+            var badge = el('span', 'quick-menu-badge', variant === 'live' ? 'LIVE' : 'LOCAL');
+            tile.appendChild(badge);
+        }
+        mini.appendChild(tile);
+        return mini;
+    }
+
+    function quickActionMenu(title, options, opts) {
+        UI.menu(title, options.map(function (option) {
+            return Object.assign({ kind: 'action' }, option);
+        }), opts);
+    }
+
+    function quickPickerRoot() {
+        if (quickPicks().length >= quickCapacity()) {
+            UI.toast('Quick picks is full · remove one first');
+            return;
+        }
+        UI.menu('Add Quick pick', [
+            { label: 'App', value: 'Browse', run: openQuickApps },
+            { label: 'Console', value: 'Browse', run: openQuickConsoles },
+            { label: 'Radio station', value: 'Browse', run: openQuickRadio },
+            { label: 'Navidrome playlist', value: 'Browse', run: openQuickPlaylists },
+            { label: 'Background mode', value: 'Browse', run: openQuickBackground },
+            { label: 'Screen Saver', value: 'Jump straight to it', run: function () {
+                addQuickPick({ type: 'screensaver', label: 'Screen Saver' });
+            } },
+            { label: 'Samsung Home', value: 'Smart Hub', run: function () {
+                addQuickPick({ type: 'samsung-home', label: 'Samsung Home' });
+            } }
+        ]);
+    }
+
+    function openQuickConsoles() {
+        var list = inputs().filter(function (input) { return !input.hidden; });
+        var rows = list.map(function (input) {
+            return {
+                label: input.label,
+                mini: miniInputTile(input),
+                run: function () {
+                    addQuickPick({
+                        type: 'console',
+                        hdmi: input.hdmi,
+                        label: input.label,
+                        brand: input.brand,
+                        color: input.color,
+                        method: input.method
+                    });
+                }
+            };
+        });
+        rows.push({
+            label: 'Add new console…',
+            run: function () {
+                if (!window.SettingsConsoles || !SettingsConsoles.add) {
+                    UI.toast('Could not add a console here');
+                    return;
+                }
+                SettingsConsoles.add(function (index) {
+                    var created = inputs()[index];
+                    if (!created) return;
+                    addQuickPick({
+                        type: 'console',
+                        hdmi: created.hdmi,
+                        label: created.label,
+                        brand: created.brand,
+                        color: created.color,
+                        method: created.method
+                    });
+                });
+            }
+        });
+        quickActionMenu('Add console shortcut', rows, { onBack: quickPickerRoot });
+    }
+
+    function openQuickApps() {
+        var root = quickPickerRoot;
+        var apps = Apps.allSorted(state.apps, false);
+        if (!apps.length) {
+            UI.toast('No apps available yet');
+            return;
+        }
+        quickActionMenu('Add app shortcut', apps.map(function (app) {
+            return {
+                label: app.label,
+                run: function () {
+                    addQuickPick({ type: 'app', id: app.id, label: app.label, brand: app.brand && app.brand.key });
+                }
+            };
+        }), { onBack: root });
+    }
+
+    function openQuickRadio() {
+        UI.menu('Add radio shortcut', [
+            { label: 'Radio Record', value: 'Browse', run: function () { openQuickRadioGenres('record'); } },
+            { label: 'SomaFM', value: 'Browse', run: function () { openQuickRadioGenres('soma'); } },
+            { label: 'Your list', value: 'Browse', run: openQuickYourList }
+        ], { onBack: quickPickerRoot });
+    }
+
+    function quickRadioSource(key) {
+        if (key === 'record') {
+            return {
+                name: 'Radio Record',
+                refresh: function () { return window.RadioRecord ? RadioRecord.refresh() : Promise.resolve([]); },
+                groups: function () {
+                    return window.RadioRecord && Music.radioStations
+                        ? RadioRecord.groupByGenre(Music.radioStations()) : [];
+                }
+            };
+        }
+        return {
+            name: 'SomaFM',
+            refresh: function () { return window.SomaFM ? SomaFM.refresh() : Promise.resolve([]); },
+            groups: function () {
+                return window.SomaFM ? SomaFM.groupByGenre(SomaFM.current()) : [];
+            }
+        };
+    }
+
+    function openQuickRadioGenres(key) {
+        var source = quickRadioSource(key);
+        quickAsyncStep(source.refresh(), function () {
+            var groups = source.groups();
+            if (!groups.length) {
+                UI.toast(source.name + ' unavailable — check the connection');
+                return;
+            }
+            UI.menu('Add ' + source.name + ' · Genre', groups.map(function (group) {
+                return {
+                    label: group.genre,
+                    value: String(group.channels.length),
+                    run: function () { openQuickRadioStations(key, group); }
+                };
+            }), { onBack: openQuickRadio });
+        });
+    }
+
+    function openQuickRadioStations(key, group) {
+        var source = quickRadioSource(key);
+        quickActionMenu('Add ' + source.name + ' · ' + group.genre, group.channels.map(function (station) {
+            var type = key === 'soma' ? 'soma' : 'radio';
+            return {
+                label: station.title,
+                run: function () { addQuickPick({ type: type, id: station.id, label: station.title }); }
+            };
+        }), { onBack: function () { openQuickRadioGenres(key); } });
+    }
+
+    function openQuickYourList() {
+        var stations = Music.customStations ? Music.customStations() : [];
+        var options = [];
+        if (stations.length > 1) {
+            options.push({
+                label: 'Your list · all ' + stations.length + ' streams (Next steps through)',
+                run: function () {
+                    addQuickPick({ type: 'radio-list', id: 'yourlist', label: 'Your list' });
+                }
+            });
+        }
+        stations.forEach(function (station) {
+            options.push({
+                label: station.title,
+                run: function () {
+                    addQuickPick({ type: 'radio', id: station.id, label: station.title });
+                }
+            });
+        });
+        options.push({ label: 'Add custom stream URL…', run: addQuickRadioUrl });
+        quickActionMenu('Add from Your list', options, { onBack: openQuickRadio });
+    }
+
+    function addQuickRadioUrl() {
+        if (!window.SettingsCore || !SettingsCore.rename) {
+            UI.toast('Custom radio entry is unavailable');
+            return;
+        }
+        SettingsCore.rename('https://', function (url) {
+            var entry = Music.addCustomUrl(url);
+            if (!entry) {
+                UI.toast('Enter an HTTPS stream URL');
+                return;
+            }
+            addQuickPick({ type: 'radio', id: 'custom:' + entry.id, label: entry.title });
+        }, { title: 'Custom stream URL', maxLength: 200 });
+    }
+
+    function openQuickPlaylists() {
+        var root = quickPickerRoot;
+        if (!window.Subsonic || !Subsonic.configured()) {
+            UI.toast('Configure Navidrome in Music settings first');
+            return;
+        }
+        quickAsyncStep(Subsonic.getPlaylists(), function (playlists, failed) {
+            if (failed) {
+                UI.toast('Could not load playlists');
+                return;
+            }
+            if (!playlists.length) {
+                UI.toast('No Navidrome playlists found');
+                return;
+            }
+            quickActionMenu('Add playlist shortcut', playlists.map(function (playlist) {
+                return {
+                    label: playlist.name,
+                    run: function () {
+                        addQuickPick({
+                            type: 'playlist',
+                            id: playlist.id,
+                            label: playlist.name,
+                            name: playlist.name
+                        });
+                    }
+                };
+            }), { onBack: root });
+        });
+    }
+
+    function localBackgroundPreview() {
+        var key = Prefs.get().wallpaper.photo;
+        var local = (Wallpaper.pinsList ? Wallpaper.pinsList() : [])
+            .concat(Wallpaper.bundledVisible ? Wallpaper.bundledVisible() : []);
+        return local.find(function (entry) { return entry.key === key; }) || local[0] || null;
+    }
+
+    function liveBackgroundPreview() {
+        var list = window.LiveWallpaper && LiveWallpaper.list ? LiveWallpaper.list() : [];
+        var key = Prefs.get().wallpaper.liveKey;
+        var found = list.find(function (entry) { return entry.key === key; }) || list[0];
+        if (found) return found;
+        var provider = Prefs.get().wallpaper.liveProvider;
+        return window.LiveWallpaper && LiveWallpaper.providerPreview
+            ? LiveWallpaper.providerPreview(provider) : null;
+    }
+
+    function openQuickBackground() {
+        var root = quickPickerRoot;
+        var local = localBackgroundPreview();
+        var live = liveBackgroundPreview();
+        var modes = [
+            {
+                mode: 'photo',
+                label: 'Photo',
+                mini: quickMenuMini('background', 'photo', local && (local.thumb || local.file)),
+                run: function () { addQuickPick({ type: 'background', mode: 'photo', label: 'Photo' }); }
+            },
+            {
+                mode: 'live',
+                label: 'Live',
+                mini: quickMenuMini('background', 'live', live && (live.thumb || live.file)),
+                run: openQuickLiveProviders
+            },
+            {
+                mode: 'off',
+                label: 'Off',
+                mini: quickMenuMini('background', 'off'),
+                run: function () { addQuickPick({ type: 'background', mode: 'off', label: 'Off' }); }
+            }
+        ];
+        quickActionMenu('Add background shortcut', modes, { onBack: root });
+    }
+
+    function openQuickLiveProviders() {
+        var available = window.LiveWallpaper && LiveWallpaper.switchableProviders
+            ? LiveWallpaper.switchableProviders() : [];
+        var providers = (window.LiveWallpaper && LiveWallpaper.PROVIDERS || [])
+            .filter(function (provider) { return available.indexOf(provider.key) >= 0; });
+        if (!providers.length) {
+            UI.toast('No live photo sources are available');
+            return;
+        }
+        quickActionMenu('Add live provider shortcut', providers.map(function (provider) {
+            return {
+                label: provider.label,
+                value: 'Add',
+                run: function () {
+                    var sample = LiveWallpaper.providerPreview && LiveWallpaper.providerPreview(provider.key);
+                    var preview = sample && (sample.thumb || sample.file) || '';
+                    if (String(preview).indexOf('blob:') === 0) preview = '';
+                    addQuickPick({
+                        type: 'live-provider',
+                        provider: provider.key,
+                        label: liveProviderShortName(provider.key),
+                        preview: preview
+                    });
+                }
+            };
+        }), { onBack: openQuickBackground });
+    }
+
+    function activateLiveProviderPick(pick) {
+        if (!window.LiveWallpaper || !LiveWallpaper.switchableProviders ||
+                LiveWallpaper.switchableProviders().indexOf(pick.provider) < 0) {
+            UI.toast('Set up this live source in Background settings first');
+            return;
+        }
+        var wallpaper = Prefs.get().wallpaper;
+        var changed = wallpaper.liveProvider !== pick.provider;
+        if (pick.provider === 'mix') {
+            if (changed) LiveWallpaper.setMixMode(true);
+        } else if (LiveWallpaper.selectLiveProvider(pick.provider) == null) {
+            UI.toast('This live source is no longer available');
+            return;
+        }
+        wallpaper.mode = 'live';
+        Prefs.save();
+        if (pick.provider === 'mix' && changed) LiveWallpaper.switchProvider();
+        Wallpaper.ensureLive(true);
+    }
+
+    function playQuickSoma(id) {
+        if (!window.SomaFM) {
+            UI.toast('SomaFM is unavailable');
+            return;
+        }
+        function resolveChannel(channels) {
+            var channel = (channels || []).find(function (entry) { return entry.id === id; });
+            if (!channel) {
+                UI.toast('This SomaFM channel is no longer available');
+                return;
+            }
+            UI.busy(SomaFM.resolve(channel)).then(function (urls) {
+                if (!urls.length) {
+                    UI.toast('Could not load this SomaFM channel');
+                    return;
+                }
+                Music.setSomaChannel(channel, urls, true);
+            }, function () { UI.toast('Could not load this SomaFM channel'); });
+        }
+        var cached = SomaFM.current ? SomaFM.current() : [];
+        if (cached.some(function (entry) { return entry.id === id; })) resolveChannel(cached);
+        else UI.busy(SomaFM.refresh()).then(resolveChannel, function () { resolveChannel(SomaFM.current()); });
+    }
+
+    function playQuickRadioList() {
+        var stations = Music.customStations ? Music.customStations() : [];
+        if (!stations.length) {
+            UI.toast('Your list is empty');
+            return;
+        }
+        if (Music.setRadioNav) Music.setRadioNav('list');
+        var current = Prefs.get().music.radioId;
+        var resume = stations.some(function (s) { return s.id === current; }) ? current : stations[0].id;
+        Music.setRadio(resume, true);
+    }
+
+    function runQuickPick(pick) {
+        if (!pick) return;
+        if (pick.type === 'app') {
+            launchApp({ id: pick.id, label: pick.label });
+        } else if (pick.type === 'radio') {
+            var stations = (Music.radioStations ? Music.radioStations() : []).concat(
+                Music.customStations ? Music.customStations() : []);
+            if (!stations.some(function (station) { return station.id === pick.id; })) {
+                UI.toast('This radio station is no longer available');
+                return;
+            }
+            Music.setRadio(pick.id, true);
+        } else if (pick.type === 'soma') {
+            playQuickSoma(pick.id);
+        } else if (pick.type === 'radio-list') {
+            playQuickRadioList();
+        } else if (pick.type === 'live-provider') {
+            activateLiveProviderPick(pick);
+        } else if (pick.type === 'playlist') {
+            var wasPlaying = Music.isPlaying();
+            Music.setSource('playlist', { id: pick.id, name: pick.name || pick.label });
+            if (!wasPlaying) Music.play();
+        } else if (pick.type === 'console') {
+            openInput({ hdmi: pick.hdmi, label: pick.label || ('HDMI ' + pick.hdmi), method: pick.method });
+        } else if (pick.type === 'background') {
+            var wallpaper = Prefs.get().wallpaper;
+            wallpaper.mode = pick.mode;
+            Prefs.save();
+            if (pick.mode === 'live') Wallpaper.ensureLive(true);
+            else Wallpaper.apply();
+        } else if (pick.type === 'screensaver') {
+            if (window.Screensaver && Screensaver.open) Screensaver.open();
+        } else if (pick.type === 'samsung-home') {
+            if (window.Settings && Settings.openSamsungHome) Settings.openSamsungHome();
+        }
+    }
+
     function activateHome(item) {
         if (item.kind === 'app') launchApp(item);
         else if (item.kind === 'tvsettings') openTvSettings();
         else if (item.kind === 'all') UI.show('all');
         else if (item.kind === 'input') openInput(item);
+        else if (item.kind === 'quick-pick') runQuickPick(item.pick);
+        else if (item.kind === 'quick-pick-add') quickPickerRoot();
         else if (item.kind === 'add-console') {
             if (window.SettingsConsoles && SettingsConsoles.add) SettingsConsoles.add();
         }
@@ -909,7 +1982,7 @@
 
     function applyInputStatus() {
         UI.children($('inputs-row')).forEach(function (tile) {
-            if (!tile._item) return;
+            if (!tile._item || tile._item.kind !== 'input') return;
             var on = state.hdmi[tile._item.hdmi] === true;
             if (tile._dot) tile._dot.classList.toggle('on', on);
             tile.classList.toggle('input-on', on);
@@ -1202,11 +2275,19 @@
             el: $('home'),
             startRow: 1,
             wrap: true,
+            // Catches photo / live changes made in Settings so Quick picks thumbnails
+            // reflect them as soon as Home is shown again (not just on the next app refresh).
+            onShow: function () {
+                if (shelfMode() === 'quick') renderHome();
+            },
             hints: function () {
                 if (rearrange.active) {
                     var moveHints = [['◀▶', 'Move'], ['▼', 'Remove']];
                     if (rearrange.kind === 'input' && rearrange.index >= 0) {
                         moveHints.push(['▲', 'Options']);
+                    } else if (rearrange.kind === 'quick' && rearrange.index >= 0) {
+                        var pickMoving = rearrange.items[rearrange.index];
+                        if (pickMoving && pickMoving.type === 'console') moveHints.push(['▲', 'Options']);
                     }
                     moveHints.push(['OK', 'Done'], ['Back', 'Cancel']);
                     return moveHints;
@@ -1219,12 +2300,12 @@
                     if (item.action === 'next') ok = 'Next';
                     else if (item.action === 'prev') ok = 'Previous';
                     else ok = (Music.isPlaying && Music.isPlaying()) ? 'Pause' : 'Play';
-                }                 else if (item && item.kind === 'input') ok = 'Switch';
-                else if (item && item.kind === 'add-console') ok = 'Add';
+                } else if (item && item.kind === 'input') ok = 'Switch';
+                else if (item && (item.kind === 'add-console' || item.kind === 'quick-pick-add')) ok = 'Add';
                 // ▲ Settings only when Up from gear/music opens Settings (not from apps/consoles).
                 var hints = [['OK', ok]];
                 if (isTopChrome(el)) hints.push(['▲', 'Settings']);
-                var rail = item && item.kind === 'input'
+                var rail = item && ['input', 'quick-pick', 'quick-pick-add'].indexOf(item.kind) >= 0
                     ? $('inputs-row')
                     : (item && ['app', 'tvsettings', 'all'].indexOf(item.kind) >= 0 ? $('apps-row') : null);
                 if (shelfOverflows(rail)) hints.push(['◀▶', 'Browse']);
@@ -1241,7 +2322,8 @@
                 var rowsOut = [top].concat(appsFocusRows());
                 var inputsSection = $('inputs-section');
                 if (inputsSection && !inputsSection.classList.contains('hidden')) {
-                    rowsOut.push(UI.children($('inputs-row')));
+                    if (shelfMode() === 'quick') rowsOut = rowsOut.concat(quickFocusRows());
+                    else rowsOut.push(UI.children($('inputs-row')));
                 }
                 return rowsOut;
             },
@@ -1265,6 +2347,12 @@
                     if (k === KEY.UP) {
                         if (rearrange.kind === 'input' && rearrange.index >= 0) {
                             return openConsoleOptions();
+                        }
+                        if (rearrange.kind === 'quick' && rearrange.index >= 0) {
+                            var movingItem = rearrange.items[rearrange.index];
+                            if (movingItem && movingItem.type === 'console') {
+                                return openConsoleOptionsForQuick();
+                            }
                         }
                         return true;
                     }
@@ -1392,6 +2480,8 @@
     function init() {
         registerKeys();
         registerViews();
+        registerQuickPickManage();
+        registerConsoleManage();
         UI.setKeyHook(function (k) {
             if (state.tvMode) {
                 if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) exitTvMode();
@@ -1456,6 +2546,12 @@
         setHomeItems: setHomeItems,
         inputs: inputs,
         setInputs: setInputs,
+        shelfMode: shelfMode,
+        setShelfMode: setShelfMode,
+        quickCols: quickCols,
+        quickCapacity: quickCapacity,
+        quickPicks: quickPicks,
+
         hdmiStatus: function () { return state.hdmi; },
         // An HDMI input shown inside the launcher: no screen saver over it.
         tvMode: function () { return state.tvMode; },

@@ -167,6 +167,16 @@
             <div id="sound-body" class="settings-body compact scroll-y"></div>
         </section>
 
+        <section id="help" class="view page settings-detail hidden">
+            <header class="page-head"><h1>Help</h1></header>
+            <ul id="help-list" class="settings-list scroll-y"></ul>
+        </section>
+
+        <section id="help-detail" class="view page settings-detail hidden">
+            <header class="page-head"><h1 id="help-detail-title">Help</h1></header>
+            <div id="help-detail-body" class="help-detail-body scroll-y" tabindex="-1"></div>
+        </section>
+
         <section id="lab" class="view page settings-detail hidden">
             <header class="page-head">
                 <h1>Lab</h1>
@@ -194,6 +204,16 @@
         <section id="music-pick" class="view page settings-detail hidden">
             <header class="page-head"><h1 id="music-pick-title">Music</h1></header>
             <ul id="music-pick-list" class="settings-list scroll-y"></ul>
+        </section>
+
+        <section id="quick-pick-manage" class="view page settings-detail hidden">
+            <header class="page-head"><h1>Quick picks</h1></header>
+            <ul id="quick-pick-manage-list" class="settings-list scroll-y"></ul>
+        </section>
+
+        <section id="console-manage" class="view page settings-detail hidden">
+            <header class="page-head"><h1>Consoles</h1></header>
+            <ul id="console-manage-list" class="settings-list scroll-y"></ul>
         </section>
 
         <!-- Two photo layers so one can decode while the other fades out. -->
@@ -323,6 +343,7 @@
     <script src="js/settings-music-pickers.js"></script>
     <script src="js/settings-music.js"></script>
     <script src="js/settings-advanced.js"></script>
+    <script src="js/settings-help.js"></script>
     <script src="js/settings-consoles.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/boot.js"></script>

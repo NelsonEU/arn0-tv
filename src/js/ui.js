@@ -115,9 +115,10 @@
         return r[f.r][f.c];
     }
 
+    var lastFocusedEl = null;
     function setFocus(target) {
-        var prev = document.querySelectorAll('.focused');
-        for (var i = 0; i < prev.length; i++) prev[i].classList.remove('focused');
+        if (lastFocusedEl) lastFocusedEl.classList.remove('focused');
+        lastFocusedEl = target || null;
         if (!target) return;
         target.classList.add('focused');
         ensureVisible(target);
@@ -283,6 +284,9 @@
     function ensureVisible(item) {
         var scroller = item.closest && item.closest('.scroll-y');
         if (scroller) {
+            // The focused element is the scroller itself (e.g. a free-scrolling text pane) —
+            // it manages its own scrollTop; nudging it here would offset it from the top.
+            if (scroller === item) return;
             // Prefer the whole setting block so the h2 is not clipped above On/Off chips.
             // Photo thumbs and other tall grids scroll the focused item only — never the whole
             // block, and never yank the h2 back (that made the gallery jump on every move).

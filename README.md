@@ -37,7 +37,7 @@ Full Home / recovery notes: [docs/setup-tv.md](docs/setup-tv.md).
 
 ## Features
 
-- **Home** — clock, apps, HDMI consoles; normal remote
+- **Home** — clock, apps, and a lower shelf for HDMI consoles or customizable Quick picks; normal remote
 - **Live backgrounds** — Bing, NASA APOD, Wikimedia, Wallhaven (SFW), Unsplash, Immich shared album, or **Mix**
   (Mix Mode Off = one source; On = multi-select roster)
 - **Photo shelf** — pin Live stills, temporary “Use now”, hide bundled wallpapers
@@ -55,8 +55,15 @@ Almost everything is in **Settings** (gear on Home):
 | **Weather** | Place (auto / search) and °C / °F |
 | **Music** | Radio station or Subsonic server; play / next / volume |
 | **Screen saver** | Delay, photo interval, go-dark |
-| **Home / Consoles** | Tiles on Home, HDMI ports |
+| **Home** | Choose Consoles, Quick picks, or hide the lower shelf |
 | **Appearance** | Clock, date, font, app name labels |
+
+When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to the screen saver, or a shortcut to Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
+
+**Settings → Home → Consoles** manages every console the same way no matter which shelf is active: add one, tap OK on one for its full Options (HDMI port, logo, color, opens behaviour, rename, remove), or hold OK to reorder.
+
+A short in-app guide lives at **Settings → Help → How Arn0+ works**, covering Home, Quick picks,
+Consoles, Live backgrounds, Music & Radio, Screen saver, and Appearance & Weather.
 
 Optional build-time seed: copy `src/js/config.local.example.js` → `src/js/config.local.js`
 (not committed). Most users can ignore this and use Settings on the TV.

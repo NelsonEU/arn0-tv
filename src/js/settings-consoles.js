@@ -229,7 +229,7 @@
         UI.menu(c.label, options);
     }
 
-    function add() {
+    function add(onDone) {
         var used = {};
         Home.inputs().forEach(function (i) { used[i.hdmi] = true; });
         var status = Home.hdmiStatus();
@@ -249,6 +249,7 @@
                     var key = brandKeyFromLabel(label);
                     if (key) l[index].brand = key;
                 });
+                if (onDone) onDone(index);
             }, { maxLength: window.CONSOLE_NAME_MAX || 16, title: 'Console name' });
         }
 
