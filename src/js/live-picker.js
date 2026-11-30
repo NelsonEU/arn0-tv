@@ -150,6 +150,27 @@
         return waitForPickCount(p, want, 25000).then(ready);
     }
 
+    // Best cached image for a source, used as its shortcut artwork (never fetches on its own).
+    function providerPreview(name) {
+        if (name === 'photos') {
+            var pool = (window.Wallpaper && Wallpaper.savedPool && Wallpaper.savedPool()) || [];
+            return pool.find(function (entry) { return entry && (entry.thumb || entry.file); }) || null;
+        }
+        var entries = Object.keys(LiveState.pickCatalog || {}).map(function (key) {
+            return LiveState.pickCatalog[key];
+        });
+        function usable(entry) { return entry && (entry.thumb || entry.file); }
+        if (name === 'mix') {
+            return LiveState.items.find(usable) || entries.find(usable) || null;
+        }
+        var found = entries.find(function (entry) { return entry && entry.source === name && usable(entry); });
+        if (found) return found;
+        found = LiveState.items.find(function (entry) { return entry && entry.source === name && usable(entry); });
+        if (found) return found;
+        var q = sourceQueue(name);
+        return q && q.buf.find(usable) || null;
+    }
+
     // Another PICK_BATCH for the current provider (catalog first, then fetch).
     function loadMorePicks() {
         var p = provider();
@@ -182,6 +203,7 @@
         seedPickCatalog: seedPickCatalog,
         list: list,
         find: find,
+        providerPreview: providerPreview,
         pickList: pickList,
         warmForPicker: warmForPicker,
         loadMorePicks: loadMorePicks,

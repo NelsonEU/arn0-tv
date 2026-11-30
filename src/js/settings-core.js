@@ -17,7 +17,9 @@
         advanced: 'Advanced',
         home: 'Home',
         'music-settings': 'Music',
-        'music-pick': 'Music'
+        'music-pick': 'Music',
+        help: 'Help',
+        'console-manage': 'Consoles'
     };
 
     function chip(label, on, item) {

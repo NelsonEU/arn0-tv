@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.9.0
+
+### Home
+- New **Quick picks** lower shelf — pin apps, consoles, radio stations, playlists, background modes, or a specific live-photo provider as compact shortcuts alongside Apps; default shelf stays Consoles
+- Settings → Home → Lower shelf chooses Consoles, Quick picks, or hidden
+- Settings → Home → Quick picks is a full manager: add, reorder (hold OK), and remove shortcuts without touching Home
+- Settings → Home → Consoles lists every console the same way no matter which shelf is active, with the same hold-OK-to-move and a full Options menu (HDMI port, logo, color, opens behaviour, rename, remove)
+- Console Quick pick shortcuts get their own Options menu (hold OK, then ▲) that stays in sync with the real console
+- One-tap Quick picks for jumping straight into the screen saver or opening Samsung Home, no setup needed
+- "Your list · all streams" Quick pick steps through every custom radio URL with Next; individual custom streams and SomaFM channels can be pinned too
+- Distinct icon/color/badge per shortcut type; live-photo and background thumbnails self-update once a photo is cached
+
+### Help
+- New in-app **Settings → Help** guide covering Home, Quick picks, Consoles, Live backgrounds, Music & Radio, Screen saver, and Appearance & Weather
+
+### Fixes
+- Live photos Quick pick showing no thumbnail when the saved provider was "Photos" (your own pinned pool), not a network source
+- Settings → Home → Quick picks and Help no longer clip top/bottom or fail to scroll on longer lists
+- Radio Record / SomaFM Quick pick menus could be re-triggered while still loading, racing two requests and leaving the wrong menu on screen
+- Centered Quick pick labels no longer shift left when the name is long enough to truncate
+
+### Performance
+- A Quick pick thumbnail finishing in the background now repaints only that row instead of rebuilding the whole Home screen
+- Console name auto-shrink estimates the right size in one step instead of re-measuring on every pixel
+- Focus changes no longer scan the whole page to clear the previous focus ring
+
 ## 0.8.1
 
 ### Screen saver

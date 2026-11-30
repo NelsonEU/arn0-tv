@@ -106,7 +106,10 @@
                 homeRows: 1             // 1 = one row; 2 = two rows (Compact tiles only)
             },
             home: null,                 // [{ id, label, brand }] once edited; null = config.js apps
-            inputs: null                // [{ hdmi, label, brand, color, method, hidden }] once edited; null = TV HDMI list
+            inputs: null,               // [{ hdmi, label, brand, color, method, hidden }] once edited; null = TV HDMI list
+            shelfMode: 'consoles',      // 'consoles' | 'quick' | 'hidden'; existing installs keep Consoles
+            quickRows: 1,                // legacy; rows are no longer forced, kept for old saves
+            quickPicks: []               // app / radio / playlist / background shortcut definitions
         };
     }
 
@@ -166,6 +169,15 @@
                 }
                 if (Array.isArray(saved.home) && saved.home.length) prefs.home = saved.home;
                 if (Array.isArray(saved.inputs)) prefs.inputs = saved.inputs;
+                if (saved.shelfMode === 'consoles' || saved.shelfMode === 'quick' || saved.shelfMode === 'hidden') {
+                    prefs.shelfMode = saved.shelfMode;
+                }
+                if (saved.quickRows === 2) prefs.quickRows = 2;
+                if (Array.isArray(saved.quickPicks)) {
+                    prefs.quickPicks = saved.quickPicks.filter(function (item) {
+                        return item && ['app', 'radio', 'radio-list', 'soma', 'playlist', 'background', 'live-provider', 'console', 'screensaver', 'samsung-home'].indexOf(item.type) >= 0;
+                    }).slice(0, 23);
+                }
             } else {
                 var legacy = localStorage.getItem(LEGACY_WALLPAPER_KEY);
                 if (legacy) prefs.wallpaper.photo = legacy;

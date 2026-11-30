@@ -146,6 +146,7 @@
     var list = LiveSources.picker.list;
     var find = LiveSources.picker.find;
     var pickList = LiveSources.picker.pickList;
+    var providerPreview = LiveSources.picker.providerPreview;
     var warmForPicker = LiveSources.picker.warmForPicker;
     var loadMorePicks = LiveSources.picker.loadMorePicks;
     var status = LiveSources.picker.status;
@@ -265,6 +266,21 @@
         actions: photoActions,
         list: list,
         pickList: pickList,
+        providerPreview: providerPreview,
+        warmProviderPreview: function (key) {
+            if (!key || key === 'mix' || !LiveRoster.sourceConfigured(key)) {
+                return Promise.resolve(null);
+            }
+            var existing = providerPreview(key);
+            if (existing) return Promise.resolve(existing);
+            return LiveFill.fillSourceQueue(key, 2).then(function () {
+                notify();
+                return providerPreview(key);
+            }, function (e) {
+                DevLog.log('Quick pick: ' + key + ' warm failed — ' + (e && e.message || e));
+                return null;
+            });
+        },
         warmForPicker: warmForPicker,
         loadMorePicks: loadMorePicks,
         pickBatch: pickBatch,

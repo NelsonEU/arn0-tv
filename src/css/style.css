@@ -774,6 +774,176 @@ html.tiles-compact #home.home-apps-multi .input .port {
     margin: -36px 0 0 -36px;
 }
 
+/* Quick picks: a single horizontally-scrolling row, like Apps/Consoles, with even spacing. */
+.quick-item {
+    flex: none;
+    width: 146.4px;
+    margin-right: 24px;
+    text-align: center;
+}
+
+.quick-item .quick-tile {
+    width: 146.4px;
+    height: 174px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quick-item .quick-tile svg {
+    width: 88px;
+    height: 88px;
+    color: rgba(255,255,255,0.94);
+    flex: none;
+}
+
+.quick-item .quick-tile svg.quick-off-icon {
+    width: 50px;
+    height: 50px;
+}
+
+.quick-item .quick-tile.add-tile svg {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 58px;
+    height: 58px;
+    margin: 0;
+}
+
+.quick-item .quick-tile .mono {
+    font-size: 34px;
+}
+
+.quick-item .quick-tile .wordmark {
+    font-size: 30px;
+}
+
+.quick-home-thumb {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.quick-item .quick-tile-console .wordmark {
+    font-size: 30px;
+}
+
+.quick-item .quick-tile-console .mark {
+    top: 18%;
+    left: 18%;
+    width: 64%;
+    height: 64%;
+}
+
+html.tiles-compact .quick-item .quick-tile-console .wordmark {
+    font-size: 24px;
+}
+
+.quick-home-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    max-width: calc(100% - 12px);
+    box-sizing: border-box;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: rgba(0,0,0,0.76);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.quick-item .label {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 26px;
+    color: var(--faint);
+}
+
+/* Centering a nowrap+ellipsis text node directly clips it asymmetrically (the browser
+   centers the full, untruncated text first, then cuts it — the visible remainder ends up
+   shifted left of center). Constraining the inner span's own width to 100% sidesteps that:
+   once it needs to truncate it already fills the row, so there's nothing left to "center". */
+.quick-item .label-text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.tiles-compact .quick-item {
+    width: 121px;
+    margin-right: 16px;
+}
+
+html.tiles-compact .quick-item .quick-tile {
+    width: 121px;
+    height: 140px;
+    border-radius: 16px;
+}
+
+html.tiles-compact .quick-item .quick-tile svg {
+    width: 70px;
+    height: 70px;
+}
+
+html.tiles-compact .quick-item .quick-tile svg.quick-off-icon {
+    width: 42px;
+    height: 42px;
+}
+
+html.tiles-compact .quick-item .quick-tile.add-tile svg {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 50px;
+    height: 50px;
+    margin: 0;
+}
+
+html.tiles-compact .quick-item .label {
+    margin-top: 10px;
+    font-size: 18px;
+    line-height: 22px;
+}
+
+html.tiles-compact .quick-home-badge {
+    right: 5px;
+    bottom: 5px;
+    padding: 3px 6px;
+    font-size: 11px;
+}
+
+.quick-item.focused .quick-tile {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 4px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.quick-item.focused .label { color: var(--fg); }
+
+.quick-item.moving .quick-tile,
+.quick-item.moving.focused .quick-tile {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 4px var(--accent), 0 0 0 8px rgba(62, 142, 255, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
 /*
  * Input tiles — two zones, no overlap:
  * left (50%): large logo centred in that zone
@@ -1364,6 +1534,16 @@ html.tiles-compact #home.home-apps-multi .input .port {
     color: var(--bg);
 }
 
+/* Settings → Home → Quick picks: hold-OK picked-up row (mirrors Home's accent ring). */
+.setting-row.moving {
+    box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px rgba(62, 142, 255, 0.35);
+}
+
+.setting-row.moving.focused {
+    background: var(--accent);
+    color: #fff;
+}
+
 .settings-body {
     position: absolute;
     top: 220px;
@@ -1657,6 +1837,20 @@ html.tiles-compact #home.home-apps-multi .input .port {
     overflow-y: auto;
 }
 
+/* Help topics and Quick picks manager are plain scrollable lists — same fix as Music pick:
+   .settings-list centers short content, which clips both ends of anything that overflows
+   instead of scrolling from the top. */
+#help .settings-list,
+#quick-pick-manage .settings-list,
+#console-manage .settings-list {
+    top: 168px;
+    bottom: 120px;
+    justify-content: flex-start;
+    padding: 8px 4px 48px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
 #music-pick .setting-row {
     justify-content: flex-start;
     text-align: left;
@@ -1698,6 +1892,52 @@ html.tiles-compact #home.home-apps-multi .input .port {
     width: 76%;
     height: 76%;
     margin: 0;
+}
+
+.mini .tile.quick-menu-mini {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mini .tile.quick-menu-mini svg {
+    width: 30px;
+    height: 30px;
+    color: rgba(255,255,255,0.94);
+    fill: rgba(255,255,255,0.94);
+    flex: none;
+}
+
+.mini .tile.quick-menu-mini svg.quick-off-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+}
+
+.quick-menu-thumb {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.quick-menu-badge {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
 }
 
 /* Pop-up menu */
@@ -1987,6 +2227,35 @@ html.tiles-compact #home.home-apps-multi .input .port {
 
 .lab-log.focused {
     box-shadow: inset 0 0 0 2px rgba(220, 224, 232, 0.45), 0 0 0 4px rgba(255, 255, 255, 0.25);
+}
+
+/* Settings → Help: topic list is a normal .settings-list; the detail page is one
+   scrollable prose column (no chips/log formatting). */
+.help-detail-body {
+    position: absolute;
+    top: 220px;
+    bottom: 100px;
+    left: 50%;
+    width: 1040px;
+    margin: 0 0 0 -520px;
+    padding: 4px 4px 56px;
+    box-sizing: border-box;
+    border-radius: 20px;
+}
+
+.help-detail-body.focused {
+    box-shadow: inset 0 0 0 2px rgba(220, 224, 232, 0.35);
+}
+
+.help-detail-p {
+    margin: 0 0 24px;
+    font-size: 26px;
+    line-height: 1.5;
+    color: var(--fg);
+}
+
+.help-detail-p:last-child {
+    margin-bottom: 0;
 }
 
 /* ---------- Footer, toast ---------- */

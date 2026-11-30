@@ -112,17 +112,65 @@
         return entries;
     }
 
+    function shelfLabel() {
+        if (!window.Home) return 'Consoles';
+        return { consoles: 'Consoles', quick: 'Quick picks', hidden: 'Hidden' }[Home.shelfMode()] || 'Consoles';
+    }
+
+    function refreshHomeSettings() {
+        if (SettingsCore.renderHub) SettingsCore.renderHub();
+    }
+
+    function setShelfModeMenu() {
+        var current = window.Home ? Home.shelfMode() : 'consoles';
+        function choose(mode) {
+            Home.setShelfMode(mode);
+            refreshHomeSettings();
+        }
+        UI.menu('Lower shelf', [
+            { label: 'Consoles', kind: 'action', checked: current === 'consoles', run: function () { choose('consoles'); } },
+            { label: 'Quick picks', kind: 'action', checked: current === 'quick', run: function () { choose('quick'); } },
+            { label: 'Hidden', kind: 'action', checked: current === 'hidden', run: function () { choose('hidden'); } }
+        ]);
+    }
+
+    function quickCountLabel() {
+        if (!window.Home) return '0';
+        var count = Home.quickPicks().length;
+        var cap = Home.quickCapacity ? Home.quickCapacity() : count;
+        return count + '/' + cap;
+    }
+
+    function consoleCountLabel() {
+        if (!window.Home) return '0';
+        return String(Home.inputs().length);
+    }
+
     function hubEntries() {
-        // Apps and consoles are managed on Home (hold OK / + tile); Settings starts at Atmosphere.
+        // Apps and console tiles are still managed on Home; this chooses what the lower shelf shows.
         return [{ section: 'Atmosphere' }]
             .concat(atmosphereEntries())
+            .concat([{ section: 'Home' }])
+            .concat([
+                { label: 'Lower shelf', value: shelfLabel(), run: setShelfModeMenu },
+                { label: 'Quick picks', value: quickCountLabel(), run: function () {
+                    UI.show('quick-pick-manage');
+                } },
+                { label: 'Consoles', value: consoleCountLabel(), run: function () {
+                    UI.show('console-manage');
+                } }
+            ])
             .concat([{ section: 'Samsung' }])
             .concat([
                 { label: 'TV Settings', run: openTvSettings },
                 { label: 'Samsung Home', run: openSamsungHome }
             ])
             .concat([{ section: 'Advanced' }])
-            .concat(SettingsAdvanced.entries());
+            .concat(SettingsAdvanced.entries())
+            .concat([{ section: 'Help' }])
+            .concat([
+                { label: 'How Arn0+ works', run: function () { UI.show('help'); } }
+            ]);
     }
 
     function hubHints() {
@@ -225,6 +273,10 @@
             SettingsMusicPickers.register();
         }
 
+        if (window.SettingsHelp && SettingsHelp.register) {
+            SettingsHelp.register();
+        }
+
         if (window.Music) {
             Music.onUpdate(function () {
                 if (UI.isVisible && UI.isVisible('music-settings')) {
@@ -237,5 +289,5 @@
     }
 
 
-    window.Settings = { init: init };
+    window.Settings = { init: init, openSamsungHome: openSamsungHome };
 })();
