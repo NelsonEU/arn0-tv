@@ -655,7 +655,7 @@
     // Called every second, but only writes when the minute turns: repainting the clock text on
     // top of a drifting photo is work the compositor does not need.
     function updateClock() {
-        var d = new Date();
+        var d = Appearance.now();
         var t = Appearance.time(d);
         var text = t.time + '|' + (t.suffix || '') + '|' + (Prefs.get().appearance.showDate ? '1' : '0');
         if (text === lastClockText) return;
@@ -739,7 +739,7 @@
     }
 
     function musicReady() {
-        return !!(window.Music && Music.ready && Music.ready());
+        return !!(window.Music && Music.usable && Music.usable());
     }
 
     function renderMusic(force) {

@@ -57,6 +57,9 @@ Almost everything is in **Settings** (gear on Home):
 | **Screen saver** | Delay, photo interval, go-dark |
 | **Home** | Choose Consoles, Quick picks, or hide the lower shelf |
 | **Appearance** | Clock, date, font, app name labels |
+| **Appearance → Icon background** | Off / Subtle / Solid — makes every tile's own colored backdrop more opaque, so it doesn't wash out on a bright or busy wallpaper (off by default) |
+| **Appearance → Clock → Time zone** | A list page (Daylight saving toggle, Automatic, UTC−12 … UTC+14) to override the Weather place's detected time zone, in case auto-detection doesn't fit |
+| **Appearance → Clock → Sync with internet** | Corrects the TV's own clock against an internet time source (off by default) — fixes *when* the clock thinks it is; the zone/offset above still decides how it's shown |
 | **Appearance → System stats** | Live CPU load, memory pressure, and storage used, as a single plain text line in the top-right corner of Home (off by default) |
 
 When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to the screen saver, or a shortcut to Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.

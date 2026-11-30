@@ -11,17 +11,17 @@
         return p.showDate === false ? clock + ' · no date' : clock;
     }
 
+    function weatherSummary() {
+        if (window.Weather && Weather.summary) return Weather.summary();
+        return 'Off';
+    }
+
     function appearanceSummary() {
         var p = Prefs.get().appearance;
         var font = Appearance.font(p.font);
         var tiles = p.tiles === 'compact' ? 'Compact' : 'Comfortable';
         var rows = (p.tiles === 'compact' && Number(p.homeRows) === 2) ? '2 rows' : '1 row';
         return (font ? font.label : 'Manrope') + ' · ' + tiles + ' · ' + rows;
-    }
-
-    function weatherSummary() {
-        if (window.Weather && Weather.summary) return Weather.summary();
-        return 'Off';
     }
 
     function soundSummary() {

@@ -271,6 +271,10 @@
             SettingsMusicPickers.register();
         }
 
+        if (window.SettingsAppearance && SettingsAppearance.register) {
+            SettingsAppearance.register();
+        }
+
         if (window.SettingsHelp && SettingsHelp.register) {
             SettingsHelp.register();
         }

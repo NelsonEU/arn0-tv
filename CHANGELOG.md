@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.9.3
+
+### Fixed
+- Music and Weather "Off" now actually hide their Home bar/widget and stop any playback-from-Home controls, instead of only changing the Settings summary text — root cause was a CSS rule-order bug (`.hidden` was defined before a later same-specificity rule that always won)
+- When Music and/or Weather are off, the Clock and whichever of the two remains re-center into the freed space instead of sitting pinned to the left of an empty gap
+- Settings → Appearance → Icon background now actually has an effect — it was being silently overridden by an inline style set on every tile; fixed at the source so Off/Subtle/Solid genuinely changes how opaque each tile's own color backdrop is
+- Settings → Appearance → Clock → Sync with internet now actually works — it was reading a `Date` response header that browsers block on cross-origin requests unless a server explicitly exposes it (almost none do); switched to reading the time from the response body instead, with a second provider as a fallback
+
+### Home
+- Quick picks: Background → Off now shows a crossed-out picture icon with a short "Off" label instead of a plain text tile
+
+### Settings
+- New Settings → Appearance → Clock → Time zone: a dedicated list page to override the Weather place's time zone with a fixed UTC offset (UTC−12 … UTC+14) and a Daylight saving toggle, for when automatic detection doesn't match where the TV actually is
+- New Settings → Appearance → Clock → Sync with internet: corrects the TV's own clock if it has drifted or is wrong, independent of time zone
+- New Settings → Appearance → Icon background: Off / Subtle / Solid, makes every tile's own colored backdrop more opaque so it doesn't wash out against a bright or busy wallpaper
+
 ## 0.9.2
 
 ### Home

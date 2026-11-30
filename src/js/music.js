@@ -91,9 +91,17 @@
         return prefs().source === 'radio';
     }
 
-    // Home bar / screensaver: Radio needs no server; Random/Playlist need Subsonic.
+    // A source is configured (used for messaging/config checks — on its own this ignores the
+    // On/Off setting, since Settings itself needs to know a source exists even while Off).
     function ready() {
         return isRadio() || !!(window.Subsonic && Subsonic.configured());
+    }
+
+    // Actually usable right now: a source is configured AND the user has not turned Music off.
+    // Home's bar and the screensaver's music controls must check this, not ready() alone —
+    // otherwise "Music: Off" only changed the Settings summary text, nothing else.
+    function usable() {
+        return ready() && !!prefs().enabled;
     }
 
     // Your list: streams the user added. Each one is a station with id 'custom:<id>'.
@@ -1044,7 +1052,7 @@
         var sep = document.getElementById('home-music-sep');
         var clock = document.querySelector('#home .clock');
         if (!bar) return;
-        var show = ready();
+        var show = usable();
         var weatherOn = !!(clock && clock.classList.contains('with-weather'));
         bar.classList.toggle('hidden', !show);
         if (sep) sep.classList.toggle('hidden', !(show && weatherOn));
@@ -1354,6 +1362,7 @@
         radioStations: radioStations,
         init: init,
         ready: ready,
+        usable: usable,
         play: play,
         pause: pause,
         toggle: toggle,
