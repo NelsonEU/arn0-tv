@@ -2203,8 +2203,32 @@
             day.querySelector('.home-wx-day-label').textContent = d.label;
             day.querySelector('.home-wx-day-icon').innerHTML = d.icon;
             day.querySelector('.home-wx-day-temps').innerHTML =
-                d.max + ' <span>' + d.min + '</span>';
+                String(d.max).replace('°', '') + '/<span>' + d.min + '</span>';
             week.appendChild(day);
+        });
+        fitWeekTemps();
+    }
+
+    // Shrinks a day's max/min text just enough to fit its column (Fahrenheit's 3-digit highs —
+    // "104°" — and double-digit negatives are the usual culprits). The text itself is never
+    // clipped (see .home-wx-day-temps), so "fits" is judged against the day column's own width,
+    // not the text's own box, which free-sizes to its content and can't measure its overflow.
+    function fitWeekTemps() {
+        UI.children($('home-wx-week')).forEach(function (day) {
+            var el = day.querySelector('.home-wx-day-temps');
+            if (!el) return;
+            el.style.fontSize = '';
+            var size = parseFloat(getComputedStyle(el).fontSize) || 18;
+            var min = 13;
+            var colWidth = day.clientWidth;
+            var over = el.scrollWidth - colWidth;
+            if (over <= 1 || size <= min) return;
+            var ratio = colWidth / el.scrollWidth;
+            size = Math.max(min, Math.floor(size * ratio));
+            el.style.fontSize = size + 'px';
+            if (size > min && el.scrollWidth > colWidth + 1) {
+                el.style.fontSize = (size - 1) + 'px';
+            }
         });
     }
 
@@ -2354,6 +2378,7 @@
             onShow: function () {
                 if (shelfMode() === 'quick') renderHome();
                 tickSystemStats();
+                fitWeekTemps();
             },
             hints: function () {
                 if (rearrange.active) {
