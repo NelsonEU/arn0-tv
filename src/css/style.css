@@ -230,6 +230,12 @@ h1, h2 {
     transition: background 40ms linear, box-shadow 40ms linear;
 }
 
+/* Only the clock moves to top-align with the weather block (the tallest zone, so it already
+   sits at the row's top) — music stays centered on the row as before. */
+.clock-main {
+    align-self: flex-start;
+}
+
 
 #time {
     font-size: 132px;
@@ -346,7 +352,7 @@ h1, h2 {
 }
 
 .home-wx-detail {
-    margin-top: 8px;
+    margin-top: 14px;
     font-size: 22px;
     color: rgba(244, 245, 247, 0.78);
     text-align: center;
@@ -355,17 +361,29 @@ h1, h2 {
 .home-wx-week {
     display: flex;
     justify-content: flex-start;
-    width: 100%;
-    gap: 6px;
-    margin-top: 12px;
+    width: calc(100% + 48px);
+    margin: 18px -24px 0;
+    gap: 14px;
 }
 
 .home-wx-day {
     display: flex;
+    position: relative;
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
     min-width: 0;
+}
+
+/* Thin rule between each day, same weight as the gutter dividers elsewhere on Home. */
+.home-wx-day + .home-wx-day::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 10%;
+    bottom: 10%;
+    width: 1px;
+    background: rgba(220, 224, 232, 0.16);
 }
 
 .home-wx-day-label {
@@ -380,7 +398,7 @@ h1, h2 {
     display: block;
     width: 22px;
     height: 24px;
-    margin: 6px 0;
+    margin: 9px 0;
     color: var(--fg);
 }
 
@@ -389,6 +407,9 @@ h1, h2 {
     font-weight: 500;
     color: rgba(244, 245, 247, 0.85);
     white-space: nowrap;
+    /* Never clip: the auto-shrink below is a best effort, but losing a character (the degree
+       sign kept vanishing on ordinary, non-overflowing days) is worse than an extreme value
+       occasionally spilling a couple of pixels into the neighbouring day's gap. */
 }
 
 .home-wx-day-temps span {

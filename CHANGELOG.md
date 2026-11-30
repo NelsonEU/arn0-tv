@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.9.2
+
+### Home
+- Weather forecast: more spacing between days plus a thin divider between each, auto-shrinking temperature text for wide values (e.g. Fahrenheit's "104°"), and the format is now "max/min°" instead of "max° min°" to save space; fixed two bugs where the degree sign could silently vanish — one from clipping a value that was still just too wide even at the smallest size, another from failing to re-measure correctly after returning from a hidden Settings screen
+- Weather forecast row reclaims its zone's side padding, giving each day a bit more room
+- Clock now top-aligns with the weather block instead of being vertically centered against it (music keeps its previous centered position)
+- System stats line is smaller and more muted, matching the rest of Home's secondary text instead of standing out
+
 ## 0.9.1
 
 ### Home
