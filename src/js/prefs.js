@@ -103,7 +103,8 @@
                 // Curated presets: scale+ring, scale only, or ring only.
                 focus: 'both',          // 'both' | 'scale' | 'ring'
                 tiles: 'comfortable',   // 'comfortable' | 'compact'
-                homeRows: 1             // 1 = one row; 2 = two rows (Compact tiles only)
+                homeRows: 1,            // 1 = one row; 2 = two rows (Compact tiles only)
+                showSystem: false       // Home: CPU/RAM/storage beside the music info (opt-in)
             },
             home: null,                 // [{ id, label, brand }] once edited; null = config.js apps
             inputs: null,               // [{ hdmi, label, brand, color, method, hidden }] once edited; null = TV HDMI list

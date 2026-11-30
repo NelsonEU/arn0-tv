@@ -1,6 +1,6 @@
 {
   "name": "arn0-tv-launcher",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Minimal remote-friendly launcher for a Samsung Tizen TV",
   "engines": {

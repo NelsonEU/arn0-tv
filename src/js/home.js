@@ -2065,6 +2065,7 @@
         if (window.Weather) actions = actions.concat(Weather.actions());
         if (window.RenderProbe) actions = actions.concat(RenderProbe.actions());
         if (window.PlatformProbe) actions = actions.concat(PlatformProbe.actions());
+        if (window.SystemInfo) actions = actions.concat(SystemInfo.actions());
         if (window.Music) actions = actions.concat(Music.actions());
         if (window.Subsonic) actions = actions.concat(Subsonic.actions());
         if (window.LiveWallpaper) actions = actions.concat(LiveWallpaper.actions());
@@ -2207,6 +2208,79 @@
         });
     }
 
+    // ---------- Optional Home display: CPU / memory / storage, one line top-right of Home.
+    // See system-info.js for what tizen.systeminfo actually exposes (no RAM bytes, no temperature).
+    var SYS_REFRESH_MS = 4000;
+
+    function systemStatsOn() {
+        return !!(Prefs.get().appearance && Prefs.get().appearance.showSystem);
+    }
+
+    function sysLevelClass(fraction) {
+        if (fraction >= 0.85) return 'critical';
+        if (fraction >= 0.6) return 'warn';
+        return '';
+    }
+
+    function setSysItem(itemEl, fraction, text) {
+        if (!itemEl) return;
+        itemEl.textContent = text;
+        itemEl.className = 'home-sys-item' + (fraction != null ? (' ' + sysLevelClass(fraction)) : '');
+    }
+
+    var sysUnavailableLogged = false;
+
+    function renderSystemStats(snap) {
+        var cpu = snap.cpu;
+        var cpuLoad = (cpu.ok && cpu.value && typeof cpu.value.load === 'number') ? cpu.value.load : null;
+        setSysItem($('home-sys-cpu'), cpuLoad, 'CPU: ' + (cpuLoad != null ? SystemInfo.pct(cpuLoad) : 'n/a'));
+
+        var mem = snap.memory;
+        var status = mem.ok && mem.value && mem.value.status;
+        var memLevel = status === 'CRITICAL' ? 1 : (status === 'WARNING' ? 0.7 : (status ? 0 : null));
+        setSysItem($('home-sys-mem'), memLevel,
+            'Memory: ' + (status ? (status.charAt(0) + status.slice(1).toLowerCase()) : 'n/a'));
+
+        var units = (snap.storage.ok && snap.storage.value && snap.storage.value.units) || [];
+        var unit = units[0];
+        var usable = unit && typeof unit.capacity === 'number' && typeof unit.availableCapacity === 'number'
+            && unit.capacity > 0;
+        // The system partition alone can already use most of a TV's small flash storage, so a
+        // used-percentage threshold turns yellow out of the box on plenty of healthy TVs. What
+        // actually matters is how much room is left to write to — flagged in absolute MB instead:
+        // yellow at 500 MB free, red at 100 MB free.
+        var freeMB = usable ? unit.availableCapacity / (1024 * 1024) : null;
+        var storageLevel = freeMB == null ? null : (freeMB <= 100 ? 1 : (freeMB <= 500 ? 0.7 : 0));
+        setSysItem($('home-sys-storage'), storageLevel,
+            'Storage: ' + (usable
+                ? SystemInfo.gbPair(unit.capacity - unit.availableCapacity, unit.capacity)
+                : 'n/a'));
+
+        // Once, not every tick: tells us from a real device whether this TV's sandboxed
+        // systeminfo supports these aspects at all (see Settings → Advanced → System for detail).
+        if (!sysUnavailableLogged && !cpu.ok && !mem.ok && !snap.storage.ok) {
+            sysUnavailableLogged = true;
+            DevLog.log('Home system stats: CPU/Memory/Storage all unavailable — ' +
+                cpu.error + ' / ' + mem.error + ' / ' + snap.storage.error);
+        }
+    }
+
+    function tickSystemStats() {
+        if (!systemStatsOn() || !UI.isVisible('home') || !window.SystemInfo) return;
+        SystemInfo.snapshot().then(function (snap) {
+            if (!systemStatsOn() || !UI.isVisible('home')) return;
+            renderSystemStats(snap);
+        });
+    }
+
+    // Called once at boot and whenever the Appearance toggle changes.
+    function updateSystemStats() {
+        var el = $('home-system');
+        var on = systemStatsOn();
+        if (el) el.classList.toggle('hidden', !on);
+        if (on) tickSystemStats();
+    }
+
     // The TV takes ~4 s to list its ~450 apps, so Home is drawn from the last list we saw
     // and only redrawn if a fresh list differs.
     function readCache() {
@@ -2279,6 +2353,7 @@
             // reflect them as soon as Home is shown again (not just on the next app refresh).
             onShow: function () {
                 if (shelfMode() === 'quick') renderHome();
+                tickSystemStats();
             },
             hints: function () {
                 if (rearrange.active) {
@@ -2492,7 +2567,9 @@
         Appearance.apply();
         updateClock();
         updateWeather();
+        updateSystemStats();
         setInterval(updateClock, 10000);
+        setInterval(tickSystemStats, SYS_REFRESH_MS);
         // Refresh the local installed-app catalog while background-support keeps the WebView warm.
         // Avoid HDMI/screen saver; hidden results are cached and painted only when we resume.
         setInterval(refreshAppsIfDue, 60 * 1000);
@@ -2523,6 +2600,7 @@
             // Cheap DOM first so the compositor can show the existing Home frame.
             updateClock();
             updateWeather();
+            tickSystemStats();
             refreshInputStatus();
             // Network / wallpaper rotate after a beat — competing with resume was linked to
             // multi-second Home activate and FPS 0 while Unsplash/media work ran.
@@ -2559,6 +2637,7 @@
         render: renderHome,
         renderLab: renderLab,
         updateClock: updateClock,
+        updateSystemStats: updateSystemStats,
         reloadApps: loadApps,
         miniTile: miniTile,
         miniInputTile: miniInputTile,

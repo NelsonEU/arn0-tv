@@ -176,8 +176,9 @@ h1, h2 {
  * (536 + 36 gutter + 536 + 36 + 536 = 1680, same as .row-viewport).
  */
 #home {
-    /* Soft plate under clock / weather / music / gear — lighter so the wallpaper reads through. */
-    --home-plate: rgba(32, 38, 52, 0.12);
+    /* Soft plate under clock / weather / music / gear — kept very light so the wallpaper reads
+       through clearly. */
+    --home-plate: rgba(32, 38, 52, 0.06);
 }
 
 .clock {
@@ -265,6 +266,36 @@ h1, h2 {
     justify-content: flex-start;
     gap: 14px;
 }
+
+/* Settings → Appearance → System stats (off by default): a single plain-text line, above the
+   clock/weather/music plate (which starts at top: 88px), right-aligned to the plate's own right
+   edge (not the screen edge) so it reads as belonging to it — no card, no background. */
+.home-system {
+    position: absolute;
+    top: 36px;
+    right: calc(100% - var(--edge) - 1680px);
+    display: flex;
+    gap: 22px;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.tiles-compact .home-system {
+    right: calc(100% - var(--edge) - 1628px);
+}
+
+.home-system.hidden {
+    display: none;
+}
+
+.home-sys-item {
+    white-space: nowrap;
+}
+
+.home-sys-item.warn { color: #e0a73e; }
+.home-sys-item.critical { color: #e05a4e; }
+
 
 /* Clean vertical rules in the console gutters. */
 .home-weather::before,
@@ -855,7 +886,7 @@ html.tiles-compact .quick-item .quick-tile-console .wordmark {
     box-sizing: border-box;
     padding: 4px 7px;
     border-radius: 5px;
-    background: rgba(0,0,0,0.76);
+    background: rgba(0, 0, 0, 0.4);
     color: #fff;
     font-size: 13px;
     font-weight: 700;
@@ -864,6 +895,7 @@ html.tiles-compact .quick-item .quick-tile-console .wordmark {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .quick-item .label {
@@ -1084,15 +1116,12 @@ html.tiles-compact .quick-home-badge {
 
 /* Gear (Settings) */
 
+/* Centre in the strip after the plate: (plate → gear) == (gear → screen).
+   Vertically centred on the plate (top 88, ~224 tall → mid at 162). */
 .gear {
-    /*
-     * Centre in the strip after the plate: (plate → gear) == (gear → screen).
-     * Vertically centred on the plate (top 88, ~224 tall → mid at 162).
-     */
     position: absolute;
     top: 162px;
     left: calc(var(--edge) + 1680px + (100% - var(--edge) - 1680px - 76px) / 2);
-    right: auto;
     width: 76px;
     height: 76px;
     border-radius: 50%;

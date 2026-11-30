@@ -63,6 +63,12 @@
                 key: 'homeRows',
                 note: 'Two rows needs Compact tiles (Comfortable stays one row).',
                 options: [[1, 'One'], [2, 'Two']]
+            },
+            {
+                title: 'System stats',
+                key: 'showSystem',
+                note: 'A single plain text line in the top-right corner of Home: CPU, memory, and storage.',
+                options: [[true, 'Show'], [false, 'Hide']]
             }
         ];
         if (appearanceSection === 'look') return look;
@@ -125,6 +131,7 @@
         Appearance.apply();
         Home.updateClock();
         if (item.key === 'tiles' || item.key === 'homeRows') Home.render();
+        if (item.key === 'showSystem' && Home.updateSystemStats) Home.updateSystemStats();
         SettingsCore.withFocusRestore($('appearance-body'), renderAppearance);
     }
 

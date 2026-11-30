@@ -136,6 +136,17 @@
                 'Settings → Weather sets your place (auto-detect or search by name) and °C / °F; once set, ' +
                     'it shows on Home and can also show on the screen saver.'
             ]
+        },
+        {
+            title: 'System',
+            body: [
+                'Settings → Appearance → System stats shows CPU load, memory pressure, and storage used, ' +
+                    'as a single plain text line in the top-right corner of Home — off by default, since ' +
+                    'most people don’t want it.',
+                'Tizen does not give a web app a CPU temperature or an exact RAM figure at all (only a ' +
+                    '0–100% load and a Normal / Warning / Critical memory status), so this sticks to what ' +
+                    'the TV can actually report instead of showing a made-up number.'
+            ]
         }
     ];
 

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.9.1
+
+### Home
+- New optional **System stats** line (Settings → Appearance): CPU load, memory status, and storage used, shown as a single plain-text line above the clock plate, right-aligned to it — off by default
+- Storage turns yellow at 500 MB free and red at 100 MB free (absolute free space, not percentage used — a TV's system partition alone can already use most of its small flash storage, so a percentage threshold turned yellow on healthy TVs out of the box)
+- Clock/weather/music/gear background plate is more transparent, letting the wallpaper read through more clearly
+- Quick picks tile badges (RADIO RECORD, SOMAFM, …) use a lighter backing with a text shadow instead of a heavy solid-black box
+
+### Settings
+- Removed the standalone Settings → Advanced → System page — the same data is now shown on Home via the Appearance toggle, with a dedicated Lab probe for raw diagnostics instead
+- Regrouped the Settings hub: merged the sparse "Samsung" section into "Home", split the old catch-all "Advanced" into "Preferences" (Clock, Weather, Appearance, Navigation sound) and a leaner "Advanced" (diagnostics only), and gave Help its own prominent entry instead of a lonely one-item section
+
+### Lab
+- New "System info probe: CPU / Memory / Storage" action — logs the raw tizen.systeminfo result or error for each aspect, so real-device support can be confirmed directly
+
 ## 0.9.0
 
 ### Home
