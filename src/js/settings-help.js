@@ -133,8 +133,23 @@
                     'icons.',
                 'Compact tiles fit more apps on screen at once and are also what makes room for a second ' +
                     'Home row when that option is on.',
+                'Settings → Appearance → Icon background (Off by default) makes every tile\u2019s own ' +
+                    'colored backdrop more opaque, so app, console, and Quick pick tiles stay clearly ' +
+                    'visible instead of washing out against a bright or busy wallpaper.',
                 'Settings → Weather sets your place (auto-detect or search by name) and °C / °F; once set, ' +
-                    'it shows on Home and can also show on the screen saver.'
+                    'it shows on Home and can also show on the screen saver.',
+                'The clock normally follows the Weather place’s time zone. Settings → Appearance → Clock ' +
+                    '→ Time zone opens its own list — Daylight saving at the top, then Automatic and ' +
+                    'every fixed UTC offset below it — the same kind of list used for picking a radio ' +
+                    'station or playlist. Turning Daylight saving on adds an hour on top of whichever ' +
+                    'offset is selected, since a fixed offset (unlike a named city zone) never shifts ' +
+                    'for daylight saving by itself. Useful if the automatic detection doesn’t match ' +
+                    'where the TV actually is.',
+                'Settings → Appearance → Clock → Sync with internet corrects the clock itself if the ' +
+                    'TV’s own clock is wrong or has drifted. Apps can’t use real NTP, so it checks a ' +
+                    'plain HTTPS time service instead and applies the difference — same result as ' +
+                    'NTP, just carried over HTTPS. It only fixes *when* the clock thinks it is; the ' +
+                    'zone/offset above still decides how that\u2019s shown.'
             ]
         },
         {

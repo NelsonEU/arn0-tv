@@ -561,7 +561,7 @@
             hints: function () {
                 var cur = menuOpts[menuFocus] || {};
                 var keys = menuOpts.length > MENU_PAGE ? [['▲ ▼', 'Scroll']] : [];
-                keys.push(cur.keep ? ['OK', 'Play / pause'] : ['OK', 'Confirm']);
+                keys.push(['OK', cur.okLabel || (cur.keep ? 'Play / pause' : 'Confirm')]);
                 if (cur.alt) keys.push(['Right', cur.altLabel || 'More']);
                 if (cur.alt2 && !menuBack) keys.push(['Left', cur.alt2Label || 'More']);
                 else keys.push(['◀', menuBack ? 'Back' : 'Close']);

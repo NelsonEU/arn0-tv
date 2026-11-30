@@ -31,6 +31,22 @@
                 key: 'locale',
                 note: 'Weekday and month wording for the date line.',
                 options: Appearance.LOCALES.map(function (l) { return [l.key, l.label]; })
+            },
+            {
+                title: 'Time zone',
+                key: 'timezone',
+                dropdown: true,
+                note: 'Automatic follows the Weather place. Pick a fixed UTC offset instead if ' +
+                    'that doesn’t match where the TV actually is.'
+            },
+            {
+                title: 'Sync with internet',
+                key: 'netClock',
+                note: 'Fixes the clock itself if the TV\u2019s own clock has drifted or is wrong — ' +
+                    'checks an internet time source hourly and corrects for the difference. This ' +
+                    'does not change the time zone: the Time zone setting above still decides how ' +
+                    'the corrected time is displayed.',
+                options: [[true, 'On'], [false, 'Off']]
             }
         ];
         var look = [
@@ -45,6 +61,13 @@
                 key: 'names',
                 note: 'Labels under Home app and console tiles.',
                 options: [['always', 'Always'], ['focused', 'When selected'], ['never', 'Never']]
+            },
+            {
+                title: 'Icon background',
+                key: 'iconBg',
+                note: 'Makes each tile\u2019s own colored backdrop more opaque, so it reads clearly ' +
+                    'instead of washing out against a bright or busy wallpaper.',
+                options: [['off', 'Off'], ['subtle', 'Subtle'], ['solid', 'Solid']]
             },
             {
                 title: 'Focus',
@@ -100,7 +123,25 @@
         appearanceBlocks().forEach(function (b) {
             var block = el('div', 'setting-block');
             block.appendChild(el('h2', '', b.title));
-            var chips = el('div', 'chips');
+            if (b.dropdown) {
+                var auto = typeof p[b.key] !== 'number';
+                var offset = auto ? 0 : p[b.key];
+                var current = auto
+                    ? 'Automatic'
+                    : ('UTC' + (offset >= 0 ? '+' : '') + offset + (p.timezoneDst ? ' + DST' : ''));
+                var rowWrap = el('div', 'chips');
+                var row = el('div', 'setting-row');
+                row.appendChild(el('span', 'setting-label', b.title));
+                row.appendChild(el('span', 'setting-value', current));
+                row.appendChild(el('span', 'setting-chevron', '\u203A'));
+                row._item = { kind: 'tzOpen' };
+                rowWrap.appendChild(row);
+                block.appendChild(rowWrap);
+                block.appendChild(note(b.note));
+                body.appendChild(block);
+                return;
+            }
+            var chips = el('div', 'chips wrap');
             b.options.forEach(function (o) {
                 var c = chip(o[1], p[b.key] === o[0], { key: b.key, value: o[0] });
                 if (o[2]) c.style.fontFamily = o[2];
@@ -108,21 +149,129 @@
             });
             block.appendChild(chips);
             if (b.key === 'clock') {
-                var tz = window.Weather && Weather.timeZone && Weather.timeZone();
-                block.appendChild(note(
-                    tz
-                        ? ('Time zone follows Weather place (' + tz + ').')
-                        : 'Time zone follows Weather place when set; otherwise the TV clock.'
-                ));
+                var p2 = Prefs.get().appearance;
+                var tzText;
+                if (typeof p2.timezone === 'number') {
+                    var h2 = Appearance.clockOffsetHours();
+                    tzText = 'Clock uses UTC' + (h2 >= 0 ? '+' : '') + h2 + '.';
+                } else {
+                    var place = window.Weather && Weather.timeZone && Weather.timeZone();
+                    tzText = place ? ('Clock uses ' + place + '.') : 'Clock uses the TV\u2019s own time zone.';
+                }
+                block.appendChild(note(tzText));
             } else if (b.note) {
                 block.appendChild(note(b.note));
+            }
+            if (b.key === 'netClock' && p.netClock) {
+                var status = Appearance.netClockStatus && Appearance.netClockStatus();
+                if (status) block.appendChild(note(status));
             }
             body.appendChild(block);
         });
     }
 
+    function timezoneRenderList() {
+        var p = Prefs.get().appearance;
+        var current = typeof p.timezone === 'number' ? p.timezone : null;
+        var entries = [{
+            label: 'Daylight saving',
+            value: p.timezoneDst ? 'On' : 'Off',
+            kind: 'action',
+            run: function () {
+                p.timezoneDst = !p.timezoneDst;
+                Prefs.save();
+                Appearance.apply();
+                Home.updateClock();
+                SettingsCore.withFocusRestore($('tz-pick-list'), timezoneRenderList);
+            }
+        }, {
+            label: (current === null ? '\u2713 ' : '') + 'Automatic',
+            kind: 'action',
+            run: function () { setTimezone(null); }
+        }];
+        for (var h = -12; h <= 14; h++) {
+            (function (h) {
+                entries.push({
+                    label: (current === h ? '\u2713 ' : '') + 'UTC' + (h >= 0 ? '+' : '') + h,
+                    kind: 'action',
+                    run: function () { setTimezone(h); }
+                });
+            })(h);
+        }
+        var list = $('tz-pick-list');
+        if (!list) return;
+        list.innerHTML = '';
+        entries.forEach(function (e) {
+            var li = el('li', 'setting-row setting-row-action');
+            li.appendChild(el('span', 'setting-label', e.label));
+            if (e.value) li.appendChild(el('span', 'setting-value', e.value));
+            li._item = e;
+            list.appendChild(li);
+        });
+    }
+
+    function setTimezone(h) {
+        var p = Prefs.get().appearance;
+        p.timezone = h;
+        Prefs.save();
+        Appearance.apply();
+        Home.updateClock();
+        UI.back();
+    }
+
+    function registerTimezonePick() {
+        var KEY = UI.KEY;
+        UI.register('tz-pick', {
+            el: $('tz-pick'),
+            wrap: true,
+            onShow: timezoneRenderList,
+            rows: function () {
+                return UI.children($('tz-pick-list')).map(function (li) { return [li]; });
+            },
+            activate: function (item) { if (item.run) item.run(); },
+            // Single-column list: ▶ opens, ◀ goes back — same convention as Help/Consoles.
+            onKey: function (k) {
+                if (k === KEY.RIGHT) {
+                    var cur = document.querySelector('#tz-pick .focused');
+                    if (cur && cur._item && cur._item.run) {
+                        if (window.Sound) Sound.play('select');
+                        cur._item.run();
+                    }
+                    return true;
+                }
+                if (k === KEY.LEFT) {
+                    UI.back();
+                    return true;
+                }
+                return false;
+            },
+            onFocus: function () { UI.refreshHints(); },
+            hints: function () {
+                return [['OK / \u25b6', 'Select'], ['\u25c0', 'Appearance']];
+            }
+        });
+    }
+
     function activateAppearance(item) {
         var p = Prefs.get().appearance;
+        if (item.kind === 'tzOpen') {
+            UI.show('tz-pick');
+            return;
+        }
+        if (item.key === 'netClock') {
+            Appearance.setNetClock(item.value);
+            SettingsCore.withFocusRestore($('appearance-body'), renderAppearance);
+            // The check itself runs async (an HTTPS request) — refresh once it's likely done so
+            // the status line below the toggle shows the real result instead of "Checking…".
+            if (item.value) {
+                setTimeout(function () {
+                    if (UI.isVisible('appearance')) {
+                        SettingsCore.withFocusRestore($('appearance-body'), renderAppearance);
+                    }
+                }, 1500);
+            }
+            return;
+        }
         p[item.key] = item.value;
         // Two rows is Compact-only; Comfortable always uses one row.
         if (item.key === 'tiles' && item.value === 'comfortable') p.homeRows = 1;
@@ -130,7 +279,7 @@
         Prefs.save();
         Appearance.apply();
         Home.updateClock();
-        if (item.key === 'tiles' || item.key === 'homeRows') Home.render();
+        if (item.key === 'tiles' || item.key === 'homeRows' || item.key === 'iconBg') Home.render();
         if (item.key === 'showSystem' && Home.updateSystemStats) Home.updateSystemStats();
         SettingsCore.withFocusRestore($('appearance-body'), renderAppearance);
     }
@@ -138,5 +287,5 @@
     SettingsCore.openClock = openClock;
     SettingsCore.openLook = openLook;
 
-    window.SettingsAppearance = { render: renderAppearance, activate: activateAppearance };
+    window.SettingsAppearance = { render: renderAppearance, activate: activateAppearance, register: registerTimezonePick };
 })();

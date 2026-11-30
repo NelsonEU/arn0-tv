@@ -98,13 +98,37 @@
         return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
     }
 
+    // Settings → Appearance → Icon background: every tile's own colored backdrop (brand color,
+    // or a generated hue when an app has none) is a translucent "glass" panel by default, which
+    // can let a bright/busy wallpaper wash it out. This boosts that same panel's opacity instead
+    // of layering a second, separate background behind it — a second layer would have no effect,
+    // since the tile's background is always set as an inline style (below) which wins over any
+    // CSS rule regardless of specificity.
+    function iconBgBoost() {
+        var v = Prefs.get().appearance.iconBg;
+        return v === 'solid' ? 0.4 : (v === 'subtle' ? 0.2 : 0);
+    }
+
     function glassBg(bg, alpha) {
         alpha = alpha == null ? 0.46 : alpha;
+        alpha = Math.min(0.95, alpha + iconBgBoost());
         if (!bg) return 'rgba(255,255,255,0.12)';
         return String(bg)
             .replace(/#([0-9a-fA-F]{3,6})\b/g, function (_, h) { return hexToRgba(h, alpha); })
             .replace(/hsl\(([^)]+)\)/g, function (_, body) { return 'hsla(' + body + ',' + alpha + ')'; });
     }
+
+    // Shared "no background" glyph for the Background → Off Quick pick (Home tile and the
+    // Add-shortcut menu's mini preview) — a crossed-out picture frame reads as "no wallpaper
+    // image", which is what Off actually means here (not the TV/screen itself turning off).
+    var BG_OFF_ICON = '<svg class="quick-off-icon" viewBox="0 0 24 24" fill="none">' +
+        '<rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>' +
+        '<circle cx="8.5" cy="9.5" r="1.4" fill="currentColor"/>' +
+        '<path d="M4 16l4.5-5 3.5 4 2.5-2.8 3.8 4.6" stroke="currentColor" stroke-width="1.8" ' +
+            'stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M2.5 2.5l19 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+        '</svg>';
+
 
     var ICON_PX = 192;
 
@@ -377,7 +401,9 @@
         if (item.type === 'live-provider') return 'LIVE';
         if (item.type === 'console') return 'HDMI ' + item.hdmi;
         if (item.type === 'background') {
-            return { photo: 'LOCAL', live: 'LIVE', off: 'OFF' }[item.mode] || 'BG';
+            // Off shows only the crossed-out screen icon — no corner tag needed either.
+            if (item.mode === 'off') return '';
+            return { photo: 'LOCAL', live: 'LIVE' }[item.mode] || 'BG';
         }
         if (item.type === 'screensaver') return '';
         if (item.type === 'samsung-home') return '';
@@ -455,7 +481,7 @@
             if (item.type === 'background' && item.mode === 'live') {
                 graphic = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/><path d="M10 12v4l3-2z"/></svg>';
             } else if (item.type === 'background' && item.mode === 'off') {
-                graphic = '<svg class="quick-off-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+                graphic = BG_OFF_ICON;
             }
             face.style.background = glassBg(quickPickColor(item));
             face.innerHTML = graphic;
@@ -493,9 +519,12 @@
         var badgeText = quickPickBadge(item);
         if (badgeText) face.appendChild(el('span', 'quick-home-badge', badgeText));
         wrap.appendChild(face);
-        var labelWrap = el('div', 'label');
-        labelWrap.appendChild(el('span', 'label-text', quickPickLabel(item)));
-        wrap.appendChild(labelWrap);
+        var labelText = quickPickLabel(item);
+        if (labelText) {
+            var labelWrap = el('div', 'label');
+            labelWrap.appendChild(el('span', 'label-text', labelText));
+            wrap.appendChild(labelWrap);
+        }
         wrap._item = { kind: 'quick-pick', pick: item, index: index };
         return wrap;
     }
@@ -1553,7 +1582,7 @@
         if (kind === 'background' && variant === 'live') {
             graphic = '<svg viewBox="0 0 24 24"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9zm0-2a2.5 2.5 0 0 1 .2-5 4.5 4.5 0 0 1 8.7-.7 2 2 0 0 1 2.7 2.2 2 2 0 0 1 .4 3.5z"/><path d="M10 12v4l3-2z"/></svg>';
         } else if (kind === 'background' && variant === 'off') {
-            graphic = '<svg class="quick-off-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+            graphic = BG_OFF_ICON;
         }
         tile.style.background = glassBg(quickPickColor({ type: 'background', mode: variant }));
         tile.innerHTML = graphic;
@@ -2168,7 +2197,7 @@
     // ---------- Clock, data, lifecycle
 
     function updateClock() {
-        var d = new Date();
+        var d = Appearance.now();
         var t = Appearance.time(d);
         $('time-main').textContent = t.time;
         $('time-suffix').textContent = t.suffix;
