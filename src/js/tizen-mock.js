@@ -79,8 +79,20 @@
         },
         systeminfo: {
             getPropertyValue: function (prop, ok, err) {
-                if (prop !== 'VIDEOSOURCE') { later(function () { err({ name: 'NotSupportedError', message: prop }); }); return; }
-                later(function () { ok(sources); });
+                if (prop === 'VIDEOSOURCE') { later(function () { ok(sources); }); return; }
+                if (prop === 'CPU') { later(function () { ok({ load: 0.15 + Math.random() * 0.25 }); }); return; }
+                if (prop === 'MEMORY') { later(function () { ok({ status: 'NORMAL' }); }); return; }
+                if (prop === 'STORAGE') {
+                    later(function () {
+                        ok({
+                            units: [
+                                { type: 'INTERNAL', capacity: 32 * 1024 * 1024 * 1024, availableCapacity: 11.6 * 1024 * 1024 * 1024, isRemovable: false }
+                            ]
+                        });
+                    });
+                    return;
+                }
+                later(function () { err({ name: 'NotSupportedError', message: prop }); });
             }
         },
         tvwindow: {

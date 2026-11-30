@@ -57,6 +57,7 @@ Almost everything is in **Settings** (gear on Home):
 | **Screen saver** | Delay, photo interval, go-dark |
 | **Home** | Choose Consoles, Quick picks, or hide the lower shelf |
 | **Appearance** | Clock, date, font, app name labels |
+| **Appearance → System stats** | Live CPU load, memory pressure, and storage used, as a single plain text line in the top-right corner of Home (off by default) |
 
 When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to the screen saver, or a shortcut to Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
 

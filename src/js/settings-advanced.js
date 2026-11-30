@@ -34,14 +34,6 @@
 
     function advancedEntries() {
         var entries = [
-            { label: 'Clock', value: clockSummary(), run: SettingsCore.openClock },
-            { label: 'Weather', value: weatherSummary(), run: function () { UI.show('weather-settings'); } },
-            { label: 'Appearance', value: appearanceSummary(), run: SettingsCore.openLook },
-            {
-                label: 'Navigation sound',
-                value: soundSummary(),
-                run: function () { UI.show('sound-settings'); }
-            },
             {
                 label: 'Refresh app list',
                 kind: 'action',
@@ -62,6 +54,7 @@
                 }
             });
         }
+        entries.push({ label: 'Lab', run: function () { UI.show('lab'); } });
         entries.push({
             label: 'Reset all settings',
             kind: 'danger',
@@ -79,9 +72,21 @@
                 ], { detail: 'Restores defaults. This cannot be undone.' });
             }
         });
-        entries.push({ label: 'Lab', run: function () { UI.show('lab'); } });
         return entries;
     }
 
-    window.SettingsAdvanced = { entries: advancedEntries };
+    function preferenceEntries() {
+        return [
+            { label: 'Clock', value: clockSummary(), run: SettingsCore.openClock },
+            { label: 'Weather', value: weatherSummary(), run: function () { UI.show('weather-settings'); } },
+            { label: 'Appearance', value: appearanceSummary(), run: SettingsCore.openLook },
+            {
+                label: 'Navigation sound',
+                value: soundSummary(),
+                run: function () { UI.show('sound-settings'); }
+            }
+        ];
+    }
+
+    window.SettingsAdvanced = { entries: advancedEntries, preferenceEntries: preferenceEntries };
 })();

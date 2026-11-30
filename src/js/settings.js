@@ -148,7 +148,10 @@
 
     function hubEntries() {
         // Apps and console tiles are still managed on Home; this chooses what the lower shelf shows.
-        return [{ section: 'Atmosphere' }]
+        return [
+            { label: 'How Arn0+ works', run: function () { UI.show('help'); } }
+        ]
+            .concat([{ section: 'Atmosphere' }])
             .concat(atmosphereEntries())
             .concat([{ section: 'Home' }])
             .concat([
@@ -158,19 +161,14 @@
                 } },
                 { label: 'Consoles', value: consoleCountLabel(), run: function () {
                     UI.show('console-manage');
-                } }
-            ])
-            .concat([{ section: 'Samsung' }])
-            .concat([
+                } },
                 { label: 'TV Settings', run: openTvSettings },
                 { label: 'Samsung Home', run: openSamsungHome }
             ])
+            .concat([{ section: 'Preferences' }])
+            .concat(SettingsAdvanced.preferenceEntries())
             .concat([{ section: 'Advanced' }])
-            .concat(SettingsAdvanced.entries())
-            .concat([{ section: 'Help' }])
-            .concat([
-                { label: 'How Arn0+ works', run: function () { UI.show('help'); } }
-            ]);
+            .concat(SettingsAdvanced.entries());
     }
 
     function hubHints() {

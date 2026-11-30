@@ -9,7 +9,7 @@ const projectGlobals = Object.fromEntries([
     'PlatformProbe', 'Prefs', 'RenderProbe', 'Screensaver', 'Settings', 'SettingsAdvanced',
     'SettingsAppearance', 'SettingsBackground', 'SettingsConsoles', 'SettingsCore', 'SettingsHelp',
     'SettingsMusic', 'SettingsRename', 'SettingsScreensaver', 'SettingsSound', 'SettingsWeather',
-    'Sound', 'Subsonic', 'UI', 'WALLPAPERS', 'Wallpaper', 'Weather', '__TIZEN_MOCK__', 'findBrand',
+    'Sound', 'Subsonic', 'SystemInfo', 'UI', 'WALLPAPERS', 'Wallpaper', 'Weather', '__TIZEN_MOCK__', 'findBrand',
     'brandKeyFromLabel', 'CONSOLE_COLORS', 'CONSOLE_NAME_MAX', 'consoleTileBg', 'findConsoleColor',
     'tizen'
 ].map((name) => [name, 'readonly']));
