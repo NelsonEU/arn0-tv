@@ -1706,6 +1706,21 @@
     function openQuickApps() {
         var root = quickPickerRoot;
         var apps = Apps.allSorted(state.apps, false);
+        // Some Samsung TVs expose both Live TV entry-point ids. They share the TV brand/label,
+        // so offer one shortcut and prefer the same id used by the default Home tile.
+        var liveTvApps = apps.filter(function (app) {
+            return app.brand && app.brand.key === 'livetv';
+        });
+        if (liveTvApps.length > 1) {
+            var liveTv = liveTvApps.filter(function (app) {
+                return app.id === 'com.samsung.tv.coba.livetv';
+            })[0] || liveTvApps[0];
+            apps = apps.filter(function (app) {
+                return !app.brand || app.brand.key !== 'livetv';
+            });
+            apps.push(liveTv);
+            apps.sort(function (a, b) { return a.label.localeCompare(b.label); });
+        }
         if (!apps.length) {
             UI.toast('No apps available yet');
             return;
