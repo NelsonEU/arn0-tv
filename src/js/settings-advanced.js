@@ -1,5 +1,5 @@
 /*
- * Settings → Advanced section entries (clock, look, weather, sound, refresh, reset, Lab).
+ * Shared preference and system entries for the Settings hub, plus the Advanced actions.
  * Wired into the flat Settings hub by settings.js.
  */
 (function () {
@@ -79,14 +79,21 @@
         return [
             { label: 'Clock', value: clockSummary(), run: SettingsCore.openClock },
             { label: 'Weather', value: weatherSummary(), run: function () { UI.show('weather-settings'); } },
-            { label: 'Appearance', value: appearanceSummary(), run: SettingsCore.openLook },
-            {
-                label: 'Navigation sound',
-                value: soundSummary(),
-                run: function () { UI.show('sound-settings'); }
-            }
+            { label: 'Appearance', value: appearanceSummary(), run: SettingsCore.openLook }
         ];
     }
 
-    window.SettingsAdvanced = { entries: advancedEntries, preferenceEntries: preferenceEntries };
+    function systemEntries() {
+        return [{
+            label: 'Navigation sound',
+            value: soundSummary(),
+            run: function () { UI.show('sound-settings'); }
+        }];
+    }
+
+    window.SettingsAdvanced = {
+        entries: advancedEntries,
+        preferenceEntries: preferenceEntries,
+        systemEntries: systemEntries
+    };
 })();

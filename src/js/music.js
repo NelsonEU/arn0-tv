@@ -952,6 +952,9 @@
         else play();
     }
 
+    // Match .marquee-track > span padding-right: this gap separates the duplicated copies.
+    var MARQUEE_GAP_PX = 48;
+
     function barVisible() {
         var bar = document.getElementById('music-bar');
         return !!(bar && !bar.classList.contains('hidden'));
@@ -990,7 +993,8 @@
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 if (!el.contains(track)) return;
-                if (track.scrollWidth <= el.clientWidth + 1) {
+                // The first copy includes the 48px inter-copy gap; don't marquee text that itself fits.
+                if (track.scrollWidth <= el.clientWidth + MARQUEE_GAP_PX + 1) {
                     el.textContent = text;
                     el.setAttribute('data-marquee', key);
                     return;
@@ -1021,30 +1025,16 @@
         });
     }
 
-    // While prev/play/next is focused: keep title/artist scrolling so a long line can be read.
-    // Only (re)starts when first entering the music controls — not when moving between them.
+    // Focus extends the current marquee instead of rebuilding it, preserving its scroll position.
     function showFull() {
         var bar = document.getElementById('music-bar');
-        if (!bar) return;
-        var already = bar.classList.contains('marquee-hold');
-        bar.classList.add('marquee-hold');
-        if (!current || already) return;
-        var title = document.getElementById('music-now-title');
-        var artist = document.getElementById('music-now-artist');
-        fillMarquee(title, current.title, true, { force: true, loop: true });
-        fillMarquee(artist, current.artist || current.album || '', true, { force: true, loop: true });
+        if (bar) bar.classList.add('marquee-hold');
     }
 
-    // Left play/next — drop infinite scroll and restore the usual few-pass marquee.
+    // Leaving the controls restores the normal pass limit without recreating the text tracks.
     function releaseFull() {
         var bar = document.getElementById('music-bar');
-        if (!bar || !bar.classList.contains('marquee-hold')) return;
-        bar.classList.remove('marquee-hold');
-        var title = document.getElementById('music-now-title');
-        var artist = document.getElementById('music-now-artist');
-        if (title) title.removeAttribute('data-marquee');
-        if (artist) artist.removeAttribute('data-marquee');
-        renderBar();
+        if (bar) bar.classList.remove('marquee-hold');
     }
 
     function renderBar() {

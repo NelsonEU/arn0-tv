@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.9.4
+
+### Home
+- Apps row can be hidden while leaving its space open; shelf headings can be hidden without shifting rows
+- Quick picks can add TV Settings with its gear icon, so the shortcut can be restored even if the built-in Home tile is removed
+- Duplicate Live TV app IDs appear once in the Quick pick app selector, preferring the default Home app
+
+### Settings
+- Reorganized the Settings hub into Home & Appearance, Background & Screen saver, Music & Radio, System, and Advanced sections
+- Clock can be hidden on Home and the screen saver; Home clock size and position are adjustable, and the header plate can be hidden
+- Wallpaper dimming adds Off / Light / Medium / Strong options without dimming menus or tiles
+- Reworked the in-app Help guide to match the Settings layout and new customizations
+
+### Music
+- Music controls and track text resize as one centered group; long text scrolls only when it exceeds the available space
+- Highlighting music controls preserves the current marquee position
+
+### Fixed
+- Home Apps-row and shelf-label visibility preferences now restore correctly after relaunch
+
 ## 0.9.3
 
 ### Fixed

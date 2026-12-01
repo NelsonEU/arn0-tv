@@ -370,6 +370,7 @@
         if (item.type === 'console') return item.label || ('HDMI ' + item.hdmi);
         if (item.type === 'screensaver') return 'Screen Saver';
         if (item.type === 'samsung-home') return 'Samsung';
+        if (item.type === 'tvsettings') return 'TV Settings';
         return item.label || 'Shortcut';
     }
 
@@ -389,6 +390,7 @@
         }
         if (item.type === 'screensaver') return 'Screen Saver';
         if (item.type === 'samsung-home') return 'Samsung Home';
+        if (item.type === 'tvsettings') return 'TV Settings';
         return item.label || 'Shortcut';
     }
 
@@ -407,6 +409,7 @@
         }
         if (item.type === 'screensaver') return '';
         if (item.type === 'samsung-home') return '';
+        if (item.type === 'tvsettings') return '';
         return 'SHORTCUT';
     }
 
@@ -425,6 +428,7 @@
         }
         if (item.type === 'screensaver') return '#463a7a';
         if (item.type === 'samsung-home') return '#1f4e8c';
+        if (item.type === 'tvsettings') return '#334155';
         return 'hsl(' + hue(item.label || item.type) + ',32%,28%)';
     }
 
@@ -464,6 +468,11 @@
                 consoleWord.style.color = brand.fg || '#fff';
                 face.appendChild(consoleWord);
             }
+        } else if (item.type === 'tvsettings') {
+            var settingsBrand = findBrand('tvsettings');
+            face = el('div', 'tile quick-tile quick-tile-tvsettings');
+            face.style.background = glassBg(settingsBrand.bg, 0.62);
+            face.appendChild(markEl(settingsBrand, { pad: true }));
         } else {
             face = el('div', 'tile quick-tile quick-tile-' + item.type);
             var somaIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13a1 1 0 0 1 1-1c6.1 0 11 4.9 11 11a1 1 0 1 1-2 0c0-5-4-9-9-9a1 1 0 0 1-1-1z"/><path d="M3 8a1 1 0 0 1 1-1c8.8 0 16 7.2 16 16a1 1 0 1 1-2 0C18 15.6 11.4 9 3 9H3a1 1 0 0 1 0-1z"/><circle cx="4" cy="20" r="2"/></svg>';
@@ -684,6 +693,26 @@
 
     function setInputs(list) {
         Prefs.get().inputs = list;
+        Prefs.save();
+        renderHome();
+    }
+
+    function appsVisible() {
+        return Prefs.get().appsVisible !== false;
+    }
+
+    function setAppsVisible(visible) {
+        Prefs.get().appsVisible = !!visible;
+        Prefs.save();
+        renderHome();
+    }
+
+    function shelfLabelsVisible() {
+        return Prefs.get().shelfLabelsVisible !== false;
+    }
+
+    function setShelfLabelsVisible(visible) {
+        Prefs.get().shelfLabelsVisible = !!visible;
         Prefs.save();
         renderHome();
     }
@@ -1203,7 +1232,11 @@
         var home = $('home');
         if (home) {
             home.classList.toggle('home-apps-multi', multi);
+            home.classList.toggle('home-apps-hidden', !appsVisible());
+            home.classList.toggle('home-shelf-labels-hidden', !shelfLabelsVisible());
         }
+        var section1 = $('apps-section');
+        if (section1) section1.classList.toggle('hidden', !appsVisible());
 
         var row = $('apps-row');
         row.className = multi ? 'home-apps-grid grid' : 'row-track';
@@ -1619,6 +1652,9 @@
             { label: 'Screen Saver', value: 'Jump straight to it', run: function () {
                 addQuickPick({ type: 'screensaver', label: 'Screen Saver' });
             } },
+            { label: 'TV Settings', value: 'Open TV Settings', run: function () {
+                addQuickPick({ type: 'tvsettings', id: 'arn0:tvsettings', label: 'TV Settings' });
+            } },
             { label: 'Samsung Home', value: 'Smart Hub', run: function () {
                 addQuickPick({ type: 'samsung-home', label: 'Samsung Home' });
             } }
@@ -1670,6 +1706,21 @@
     function openQuickApps() {
         var root = quickPickerRoot;
         var apps = Apps.allSorted(state.apps, false);
+        // Some Samsung TVs expose both Live TV entry-point ids. They share the TV brand/label,
+        // so offer one shortcut and prefer the same id used by the default Home tile.
+        var liveTvApps = apps.filter(function (app) {
+            return app.brand && app.brand.key === 'livetv';
+        });
+        if (liveTvApps.length > 1) {
+            var liveTv = liveTvApps.filter(function (app) {
+                return app.id === 'com.samsung.tv.coba.livetv';
+            })[0] || liveTvApps[0];
+            apps = apps.filter(function (app) {
+                return !app.brand || app.brand.key !== 'livetv';
+            });
+            apps.push(liveTv);
+            apps.sort(function (a, b) { return a.label.localeCompare(b.label); });
+        }
         if (!apps.length) {
             UI.toast('No apps available yet');
             return;
@@ -1970,6 +2021,8 @@
             else Wallpaper.apply();
         } else if (pick.type === 'screensaver') {
             if (window.Screensaver && Screensaver.open) Screensaver.open();
+        } else if (pick.type === 'tvsettings') {
+            openTvSettings();
         } else if (pick.type === 'samsung-home') {
             if (window.Settings && Settings.openSamsungHome) Settings.openSamsungHome();
         }
@@ -2448,7 +2501,8 @@
                     top.push($('music-btn-prev'), $('music-btn-play'), $('music-btn-next'));
                 }
                 top.push($('gear'));
-                var rowsOut = [top].concat(appsFocusRows());
+                var rowsOut = [top];
+                if (appsVisible()) rowsOut = rowsOut.concat(appsFocusRows());
                 var inputsSection = $('inputs-section');
                 if (inputsSection && !inputsSection.classList.contains('hidden')) {
                     if (shelfMode() === 'quick') rowsOut = rowsOut.concat(quickFocusRows());
@@ -2678,6 +2732,10 @@
         setHomeItems: setHomeItems,
         inputs: inputs,
         setInputs: setInputs,
+        appsVisible: appsVisible,
+        setAppsVisible: setAppsVisible,
+        shelfLabelsVisible: shelfLabelsVisible,
+        setShelfLabelsVisible: setShelfLabelsVisible,
         shelfMode: shelfMode,
         setShelfMode: setShelfMode,
         quickCols: quickCols,

@@ -16,9 +16,27 @@
     function appearanceBlocks() {
         var clock = [
             {
+                title: 'Show clock',
+                key: 'showClock',
+                note: 'Shows the clock on Home and the screen saver.',
+                options: [[true, 'Show'], [false, 'Hide']]
+            },
+            {
                 title: 'Clock',
                 key: 'clock',
                 options: [['24h', '24-hour'], ['12h', '12-hour']]
+            },
+            {
+                title: 'Home clock size',
+                key: 'clockSize',
+                note: 'Changes the Home clock size; the screen-saver clock keeps its own layout.',
+                options: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]
+            },
+            {
+                title: 'Home clock position',
+                key: 'clockPosition',
+                note: 'Moves the clock block left, center, or right; the clock stays centered within its block.',
+                options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']]
             },
             {
                 title: 'Date',
@@ -61,6 +79,12 @@
                 key: 'names',
                 note: 'Labels under Home app and console tiles.',
                 options: [['always', 'Always'], ['focused', 'When selected'], ['never', 'Never']]
+            },
+            {
+                title: 'Header plate',
+                key: 'homePlate',
+                note: 'Soft transparent background behind the Home header and Settings gear.',
+                options: [[true, 'On'], [false, 'Off']]
             },
             {
                 title: 'Icon background',

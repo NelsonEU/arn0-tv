@@ -13,6 +13,7 @@
             <img id="bg-photo" class="bg-photo" alt="">
         </div>
         <!-- Readability scrim for remote (unbaked) live wallpapers only; bundled JPGs already include it. -->
+        <div id="bg-dim" aria-hidden="true"></div>
         <div id="bg-scrim" class="hidden"></div>
 
         <section id="home" class="view">
@@ -101,6 +102,11 @@
                     <h2>Mode</h2>
                     <div id="bg-mode" class="chips"></div>
                     <p class="setting-note muted">Photo holds one still. Live fetches online. Off clears the backdrop.</p>
+                </div>
+                <div class="setting-block">
+                    <h2>Wallpaper dimming</h2>
+                    <div id="bg-dimming" class="chips"></div>
+                    <p class="setting-note muted">Darkens the Home wallpaper for readability; menus and tiles stay unchanged.</p>
                 </div>
                 <div id="bg-interval-block" class="setting-block">
                     <h2>Change every</h2>

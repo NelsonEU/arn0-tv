@@ -136,6 +136,18 @@ html, body {
     display: block;
 }
 
+/* Adjustable, uniform Home-wallpaper dimming. Kept below the live-image readability scrim and UI. */
+#bg-dim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+
 /*
  * Same readability darkening prepare-wallpapers.mjs bakes into bundled JPEGs. Only shown for
  * remote live images (one static layer — not the multi-radial glow the Lab probe ruled out).
@@ -179,6 +191,16 @@ h1, h2 {
     /* Soft plate under clock / weather / music / gear — kept very light so the wallpaper reads
        through clearly. */
     --home-plate: rgba(32, 38, 52, 0.06);
+}
+
+#home.header-plate-off .clock,
+#home.header-plate-off .gear:not(.focused) {
+    background: transparent;
+    box-shadow: none;
+}
+
+#home.clock-hidden .clock-main {
+    display: none;
 }
 
 .clock {
@@ -248,6 +270,33 @@ h1, h2 {
     align-self: flex-start;
 }
 
+
+#home.clock-small #time {
+    font-size: 108px;
+}
+
+#home.clock-small #time-suffix { font-size: 36px; }
+#home.clock-small #date { font-size: 28px; }
+
+#home.clock-large #time {
+    font-size: 156px;
+}
+
+#home.clock-large #time-suffix { font-size: 50px; }
+#home.clock-large #date { font-size: 38px; }
+
+/* Move the clock block among its siblings; its contents stay centered in whichever block it uses. */
+#home.clock-left .clock-main { order: 0; }
+#home.clock-left .home-weather { order: 1; }
+#home.clock-left .music-bar { order: 2; }
+
+#home.clock-center .home-weather { order: 0; }
+#home.clock-center .clock-main { order: 1; }
+#home.clock-center .music-bar { order: 2; }
+
+#home.clock-right .home-weather { order: 0; }
+#home.clock-right .music-bar { order: 1; }
+#home.clock-right .clock-main { order: 2; }
 
 #time {
     font-size: 132px;
@@ -448,6 +497,11 @@ h1, h2 {
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: rgba(244, 245, 247, 0.72);
+}
+
+/* Hide shelf names without shifting the rows. */
+#home.home-shelf-labels-hidden .shelf h2 {
+    visibility: hidden;
 }
 
 /*
@@ -1192,10 +1246,9 @@ html.tiles-compact .quick-home-badge {
 
 .music-meta {
     min-width: 0;
-    /* Fixed-ish width (not flex: 1, which would grow to fill however wide the zone now is,
-       leaving nothing for .music-bar's own justify-content: center to redistribute) — this
-       was sized for the controls + text to roughly fill the original 536px zone. */
-    flex: 0 1 360px;
+    /* Grow with the track text, then shrink to the available room beside the controls.
+       .music-bar centers the controls + metadata as one group, so short lines don't leave a gap. */
+    flex: 0 1 auto;
     max-width: 360px;
     text-align: left;
 }
@@ -1235,10 +1288,10 @@ html.tiles-compact .quick-home-badge {
     animation: marquee-x 14s linear 3 forwards;
 }
 
-/* Keep scrolling while play/next is focused (see Music.showFull). */
+/* Extend an in-flight marquee without changing its animation or resetting its position on focus. */
 .marquee.marquee-loop.scroll .marquee-track,
 .music-bar.marquee-hold .marquee.scroll .marquee-track {
-    animation: marquee-x 14s linear infinite;
+    animation-iteration-count: infinite;
 }
 
 @keyframes marquee-x {
@@ -2963,6 +3016,10 @@ html.preview, html.preview body {
 }
 
 /* Transform is set inline for chrome-off horizontal burn-in drift (X only). */
+#screensaver.clock-hidden .ss-clock {
+    display: none;
+}
+
 .ss-clock {
     z-index: 5;
     display: flex;

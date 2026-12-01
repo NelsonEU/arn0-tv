@@ -51,6 +51,7 @@
                 // When false, Live/Use-now skip new portraits (oh > ow) when size is known.
                 // An already-showing tall shot can stay; Home cover-crops it.
                 allowPortrait: wallSeed.allowPortrait != null ? !!wallSeed.allowPortrait : false,
+                dim: 0,                  // Home wallpaper dimming alpha: 0 | 0.12 | 0.24 | 0.36
                 lastChange: 0
             },
             screensaver: {
@@ -96,7 +97,11 @@
             },
             appearance: {
                 clock: '24h',           // '24h' | '12h' (default 24-hour)
+                showClock: true,        // Home and screen saver clock visibility
                 showDate: true,
+                clockSize: 'normal',    // Home clock: 'small' | 'normal' | 'large'
+                clockPosition: 'center', // Home clock alignment: 'left' | 'center' | 'right'
+                homePlate: true,        // Soft transparent plate behind the Home header and Settings gear
                 locale: cfg.locale || 'en-GB',
                 font: 'manrope',        // see Appearance.FONTS
                 names: 'always',        // app names under tiles: 'always' | 'focused' | 'never'
@@ -113,6 +118,8 @@
             },
             home: null,                 // [{ id, label, brand }] once edited; null = config.js apps
             inputs: null,               // [{ hdmi, label, brand, color, method, hidden }] once edited; null = TV HDMI list
+            appsVisible: true,          // Home: show the Apps row
+            shelfLabelsVisible: true,   // Home: show Apps / lower-shelf headings
             shelfMode: 'consoles',      // 'consoles' | 'quick' | 'hidden'; existing installs keep Consoles
             quickRows: 1,                // legacy; rows are no longer forced, kept for old saves
             quickPicks: []               // app / radio / playlist / background shortcut definitions
@@ -175,13 +182,17 @@
                 }
                 if (Array.isArray(saved.home) && saved.home.length) prefs.home = saved.home;
                 if (Array.isArray(saved.inputs)) prefs.inputs = saved.inputs;
+                if (typeof saved.appsVisible === 'boolean') prefs.appsVisible = saved.appsVisible;
+                if (typeof saved.shelfLabelsVisible === 'boolean') {
+                    prefs.shelfLabelsVisible = saved.shelfLabelsVisible;
+                }
                 if (saved.shelfMode === 'consoles' || saved.shelfMode === 'quick' || saved.shelfMode === 'hidden') {
                     prefs.shelfMode = saved.shelfMode;
                 }
                 if (saved.quickRows === 2) prefs.quickRows = 2;
                 if (Array.isArray(saved.quickPicks)) {
                     prefs.quickPicks = saved.quickPicks.filter(function (item) {
-                        return item && ['app', 'radio', 'radio-list', 'soma', 'playlist', 'background', 'live-provider', 'console', 'screensaver', 'samsung-home'].indexOf(item.type) >= 0;
+                        return item && ['app', 'radio', 'radio-list', 'soma', 'playlist', 'background', 'live-provider', 'console', 'screensaver', 'samsung-home', 'tvsettings'].indexOf(item.type) >= 0;
                     }).slice(0, 23);
                 }
             } else {
