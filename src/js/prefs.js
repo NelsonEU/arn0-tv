@@ -96,7 +96,9 @@
             },
             appearance: {
                 clock: '24h',           // '24h' | '12h' (default 24-hour)
+                showClock: true,        // Home and screen saver clock visibility
                 showDate: true,
+                homePlate: true,        // Soft transparent plate behind the Home header and Settings gear
                 locale: cfg.locale || 'en-GB',
                 font: 'manrope',        // see Appearance.FONTS
                 names: 'always',        // app names under tiles: 'always' | 'focused' | 'never'

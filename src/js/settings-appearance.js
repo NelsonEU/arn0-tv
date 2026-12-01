@@ -21,6 +21,12 @@
                 options: [['24h', '24-hour'], ['12h', '12-hour']]
             },
             {
+                title: 'Show clock',
+                key: 'showClock',
+                note: 'Shows the clock on Home and the screen saver.',
+                options: [[true, 'Show'], [false, 'Hide']]
+            },
+            {
                 title: 'Date',
                 key: 'showDate',
                 note: 'Shows under the clock on Home and the screen saver.',
@@ -61,6 +67,12 @@
                 key: 'names',
                 note: 'Labels under Home app and console tiles.',
                 options: [['always', 'Always'], ['focused', 'When selected'], ['never', 'Never']]
+            },
+            {
+                title: 'Header plate',
+                key: 'homePlate',
+                note: 'Soft transparent background behind the Home header and Settings gear.',
+                options: [[true, 'On'], [false, 'Off']]
             },
             {
                 title: 'Icon background',

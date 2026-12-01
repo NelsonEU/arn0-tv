@@ -128,9 +128,9 @@
         {
             title: 'Appearance & Weather',
             body: [
-                'Settings → Appearance sets the clock style (12/24-hour, with or without the date), the ' +
-                    'font, tile size (Comfortable or Compact), and whether app names are shown under their ' +
-                    'icons.',
+                'Settings → Appearance sets the clock style (12/24-hour, with or without the date), lets ' +
+                    'you hide the clock on both Home and the screen saver, and controls the Home header plate, ' +
+                    'font, tile size (Comfortable or Compact), and app-name labels.',
                 'Compact tiles fit more apps on screen at once and are also what makes room for a second ' +
                     'Home row when that option is on.',
                 'Settings → Appearance → Icon background (Off by default) makes every tile\u2019s own ' +

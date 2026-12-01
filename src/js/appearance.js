@@ -271,6 +271,10 @@
         home.classList.toggle('names-focused', p.names === 'focused');
         home.classList.toggle('names-never', p.names === 'never');
         home.classList.toggle('no-date', !p.showDate);
+        home.classList.toggle('clock-hidden', p.showClock === false);
+        home.classList.toggle('header-plate-off', p.homePlate === false);
+        var screensaver = document.getElementById('screensaver');
+        if (screensaver) screensaver.classList.toggle('clock-hidden', p.showClock === false);
         var root = document.documentElement;
         var focus = resolveFocus(p);
         root.classList.remove('motion-full', 'motion-reduced', 'motion-off', 'focus-off');

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Settings
+- Appearance → Clock can now hide the clock on both Home and the screen saver; Appearance → Header plate can remove the translucent Home header and Settings-gear backgrounds
+
 ## 0.9.3
 
 ### Fixed

@@ -181,6 +181,16 @@ h1, h2 {
     --home-plate: rgba(32, 38, 52, 0.06);
 }
 
+#home.header-plate-off .clock,
+#home.header-plate-off .gear:not(.focused) {
+    background: transparent;
+    box-shadow: none;
+}
+
+#home.clock-hidden .clock-main {
+    display: none;
+}
+
 .clock {
     --home-gutter: 36px;
     position: absolute;
@@ -2963,6 +2973,10 @@ html.preview, html.preview body {
 }
 
 /* Transform is set inline for chrome-off horizontal burn-in drift (X only). */
+#screensaver.clock-hidden .ss-clock {
+    display: none;
+}
+
 .ss-clock {
     z-index: 5;
     display: flex;
