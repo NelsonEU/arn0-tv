@@ -285,11 +285,20 @@ h1, h2 {
 #home.clock-large #time-suffix { font-size: 50px; }
 #home.clock-large #date { font-size: 38px; }
 
-#home.clock-left .clock-main { align-items: flex-start; }
+/* The clock gets a real slot in the header row; alignment alone only moved its text locally. */
+#home.clock-left .clock-main { order: 0; align-items: flex-start; }
+#home.clock-left .home-weather { order: 1; }
+#home.clock-left .music-bar { order: 2; }
 #home.clock-left #time,
 #home.clock-left #date { text-align: left; }
 
-#home.clock-right .clock-main { align-items: flex-end; }
+#home.clock-center .home-weather { order: 0; }
+#home.clock-center .clock-main { order: 1; }
+#home.clock-center .music-bar { order: 2; }
+
+#home.clock-right .home-weather { order: 0; }
+#home.clock-right .music-bar { order: 1; }
+#home.clock-right .clock-main { order: 2; align-items: flex-end; }
 #home.clock-right #time,
 #home.clock-right #date { text-align: right; }
 

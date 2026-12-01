@@ -131,7 +131,8 @@
             body: [
                 'Settings → Appearance sets the clock style (12/24-hour, with or without the date), lets ' +
                     'you hide the clock on both Home and the screen saver, adjust the Home clock size and ' +
-                    'alignment, and control the Home header plate, font, tile size (Comfortable or Compact), ' +
+                    'move it left, center, or right in the header, and control the Home header plate, font, ' +
+                    'tile size (Comfortable or Compact), ' +
                     'and app-name labels.',
                 'Compact tiles fit more apps on screen at once and are also what makes room for a second ' +
                     'Home row when that option is on.',

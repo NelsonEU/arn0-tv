@@ -35,7 +35,7 @@
             {
                 title: 'Home clock position',
                 key: 'clockPosition',
-                note: 'Aligns the Home clock within its header area.',
+                note: 'Moves the clock to the left, center, or right side of the Home header.',
                 options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']]
             },
             {
