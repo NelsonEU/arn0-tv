@@ -1241,12 +1241,11 @@ html.tiles-compact .quick-home-badge {
 
 .music-meta {
     min-width: 0;
-    /* Fixed-ish width (not flex: 1, which would grow to fill however wide the zone now is,
-       leaving nothing for .music-bar's own justify-content: center to redistribute) — this
-       was sized for the controls + text to roughly fill the original 536px zone. */
-    flex: 0 1 360px;
+    /* Grow with the track text, then shrink to the available room beside the controls.
+       .music-bar centers the controls + metadata as one group, so short lines don't leave a gap. */
+    flex: 0 1 auto;
     max-width: 360px;
-    text-align: center;
+    text-align: left;
 }
 
 .music-now-title {
