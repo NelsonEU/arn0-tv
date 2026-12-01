@@ -150,6 +150,22 @@
         ]);
     }
 
+    function shelfLabelsLabel() {
+        return !window.Home || Home.shelfLabelsVisible() ? 'Shown' : 'Hidden';
+    }
+
+    function setShelfLabelsMenu() {
+        var current = window.Home ? Home.shelfLabelsVisible() : true;
+        function choose(visible) {
+            Home.setShelfLabelsVisible(visible);
+            refreshHomeSettings();
+        }
+        UI.menu('Shelf labels', [
+            { label: 'Show', kind: 'action', checked: current, run: function () { choose(true); } },
+            { label: 'Hide', kind: 'action', checked: !current, run: function () { choose(false); } }
+        ]);
+    }
+
     function quickCountLabel() {
         if (!window.Home) return '0';
         var count = Home.quickPicks().length;
@@ -172,6 +188,7 @@
             .concat([{ section: 'Home' }])
             .concat([
                 { label: 'Apps row', value: appsRowLabel(), run: setAppsRowMenu },
+                { label: 'Shelf labels', value: shelfLabelsLabel(), run: setShelfLabelsMenu },
                 { label: 'Lower shelf', value: shelfLabel(), run: setShelfModeMenu },
                 { label: 'Quick picks', value: quickCountLabel(), run: function () {
                     UI.show('quick-pick-manage');

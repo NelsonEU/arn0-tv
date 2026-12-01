@@ -22,8 +22,9 @@
                     'at the end of the Apps row. Removing a console or Quick pick deletes that tile for good ' +
                     '(consoles can be re-added later; Quick picks can be added again from the + tile).',
                 'Hold OK on a tile inside All apps to pin it back onto Home instead of just opening it.',
-                'Settings → Home can hide or restore the Apps row, and chooses what the lower shelf shows: ' +
-                    'Consoles, Quick picks, or hidden. Hiding Apps leaves its space open; the lower shelf stays put.'
+                'Settings → Home can hide or restore the Apps row, hide the Apps and lower-shelf labels, and ' +
+                    'choose what the lower shelf shows: Consoles, Quick picks, or hidden. Hiding Apps leaves ' +
+                    'its space open; the lower shelf stays put.'
             ]
         },
         {

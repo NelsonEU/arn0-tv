@@ -55,7 +55,7 @@ Almost everything is in **Settings** (gear on Home):
 | **Weather** | Place (auto / search) and °C / °F |
 | **Music** | Radio station or Subsonic server; play / next / volume |
 | **Screen saver** | Delay, photo interval, go-dark |
-| **Home** | Show / hide the Apps row; choose Consoles, Quick picks, or hide the lower shelf |
+| **Home** | Show / hide the Apps row and shelf labels; choose Consoles, Quick picks, or hide the lower shelf |
 | **Appearance** | Show / hide the clock (Home and screen saver), Home clock size / position, clock style, date, font, app name labels, and the Home header plate |
 | **Appearance → Icon background** | Off / Subtle / Solid — makes every tile's own colored backdrop more opaque, so it doesn't wash out on a bright or busy wallpaper (off by default) |
 | **Appearance → Clock → Time zone** | A list page (Daylight saving toggle, Automatic, UTC−12 … UTC+14) to override the Weather place's detected time zone, in case auto-detection doesn't fit |

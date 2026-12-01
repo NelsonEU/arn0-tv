@@ -499,6 +499,11 @@ h1, h2 {
     color: rgba(244, 245, 247, 0.72);
 }
 
+/* Hide shelf names without shifting the rows. */
+#home.home-shelf-labels-hidden .shelf h2 {
+    visibility: hidden;
+}
+
 /*
  * Overflow clips half-tiles past the shelf. Equal pad + negative margin so
  * focus scale/ring can paint on both edges; content width stays 1680 (1628 compact).

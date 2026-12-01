@@ -698,6 +698,16 @@
         renderHome();
     }
 
+    function shelfLabelsVisible() {
+        return Prefs.get().shelfLabelsVisible !== false;
+    }
+
+    function setShelfLabelsVisible(visible) {
+        Prefs.get().shelfLabelsVisible = !!visible;
+        Prefs.save();
+        renderHome();
+    }
+
     function shelfMode() {
         var mode = Prefs.get().shelfMode;
         return mode === 'quick' || mode === 'hidden' ? mode : 'consoles';
@@ -1214,6 +1224,7 @@
         if (home) {
             home.classList.toggle('home-apps-multi', multi);
             home.classList.toggle('home-apps-hidden', !appsVisible());
+            home.classList.toggle('home-shelf-labels-hidden', !shelfLabelsVisible());
         }
         var section1 = $('apps-section');
         if (section1) section1.classList.toggle('hidden', !appsVisible());
@@ -2694,6 +2705,8 @@
         setInputs: setInputs,
         appsVisible: appsVisible,
         setAppsVisible: setAppsVisible,
+        shelfLabelsVisible: shelfLabelsVisible,
+        setShelfLabelsVisible: setShelfLabelsVisible,
         shelfMode: shelfMode,
         setShelfMode: setShelfMode,
         quickCols: quickCols,

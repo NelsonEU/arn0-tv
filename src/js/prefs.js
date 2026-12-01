@@ -119,6 +119,7 @@
             home: null,                 // [{ id, label, brand }] once edited; null = config.js apps
             inputs: null,               // [{ hdmi, label, brand, color, method, hidden }] once edited; null = TV HDMI list
             appsVisible: true,          // Home: show the Apps row
+            shelfLabelsVisible: true,   // Home: show Apps / lower-shelf headings
             shelfMode: 'consoles',      // 'consoles' | 'quick' | 'hidden'; existing installs keep Consoles
             quickRows: 1,                // legacy; rows are no longer forced, kept for old saves
             quickPicks: []               // app / radio / playlist / background shortcut definitions
