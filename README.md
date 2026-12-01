@@ -62,7 +62,7 @@ Almost everything is in **Settings** (gear on Home):
 | **Appearance → Clock → Sync with internet** | Corrects the TV's own clock against an internet time source (off by default) — fixes *when* the clock thinks it is; the zone/offset above still decides how it's shown |
 | **Appearance → System stats** | Live CPU load, memory pressure, and storage used, as a single plain text line in the top-right corner of Home (off by default) |
 
-When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to the screen saver, or a shortcut to Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
+When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to TV Settings, the screen saver, or Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
 
 **Settings → Home → Consoles** manages every console the same way no matter which shelf is active: add one, tap OK on one for its full Options (HDMI port, logo, color, opens behaviour, rename, remove), or hold OK to reorder.
 

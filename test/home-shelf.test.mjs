@@ -81,6 +81,7 @@ test('quick shelf choices load and ignore unsupported shortcut kinds', function 
                 { type: 'live-provider', provider: 'bing', label: 'Live · Bing' },
                 { type: 'console', hdmi: 2, label: 'PlayStation' },
                 { type: 'screensaver', label: 'Screen saver' },
+                { type: 'tvsettings', id: 'arn0:tvsettings', label: 'TV Settings' },
                 { type: 'samsung-home', label: 'Samsung Home' },
                 { type: 'other', id: 'invalid' }
             ]
@@ -90,5 +91,5 @@ test('quick shelf choices load and ignore unsupported shortcut kinds', function 
     assert.equal(prefs.shelfMode, 'quick');
     assert.equal(prefs.quickRows, 2);
     assert.deepEqual(Array.from(prefs.quickPicks, function (item) { return item.type; }),
-        ['app', 'radio', 'radio-list', 'soma', 'live-provider', 'console', 'screensaver', 'samsung-home']);
+        ['app', 'radio', 'radio-list', 'soma', 'live-provider', 'console', 'screensaver', 'tvsettings', 'samsung-home']);
 });

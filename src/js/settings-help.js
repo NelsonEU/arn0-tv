@@ -42,8 +42,8 @@
                     'without leaving the picker.',
                 'Wallpaper shortcuts can select Photo, Off, or a specific Live provider. A provider shortcut ' +
                     'shows a thumbnail after its first photo is cached.',
-                'Screen saver and Samsung Home are also available as one-tap shortcuts. Back returns from ' +
-                    'the screen saver; Samsung Home opens the TV’s Smart Hub.',
+                'TV Settings, Screen saver, and Samsung Home are available as one-tap shortcuts. TV Settings ' +
+                    'opens the TV’s settings; Back exits the screen saver; Samsung Home opens Smart Hub.',
                 'On Home, hold OK to pick up a shortcut, use ◀▶ to move it, then press OK or Back to place it. ' +
                     '▼ removes it.',
                 'In Settings → Home → Quick picks, tap OK to remove a shortcut. Hold OK, then use ▲▼ to ' +

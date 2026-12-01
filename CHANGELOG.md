@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Home
+- Quick picks can now add TV Settings with its gear icon, so the shortcut can be restored even if the Home app tile is removed
+
 ### Settings
 - Home → Apps row can hide the app shelf while leaving its space open; Shelf labels can hide the Apps and lower-shelf headings without shifting the rows
 - Appearance → Clock can now hide the clock on both Home and the screen saver, set the Home clock size and position; Appearance → Header plate can remove the translucent Home header and Settings-gear backgrounds
