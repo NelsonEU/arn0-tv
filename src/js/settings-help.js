@@ -13,7 +13,7 @@
         {
             title: 'Home screen',
             body: [
-                'Home shows the clock, your apps, and a lower shelf for HDMI consoles or Quick picks.',
+                'Home shows the clock, an optional Apps row, and an optional lower shelf for HDMI consoles or Quick picks.',
                 'Hold OK on an app, console, or Quick pick to pick it up; the hint bar then shows ' +
                     'Options for the tile. While it is picked up, ◀▶ swap it with its neighbour, ▲ opens ' +
                     'its options (consoles only — rename, artwork, HDMI port, Remove), ▼ removes it from ' +
@@ -22,8 +22,8 @@
                     'at the end of the Apps row. Removing a console or Quick pick deletes that tile for good ' +
                     '(consoles can be re-added later; Quick picks can be added again from the + tile).',
                 'Hold OK on a tile inside All apps to pin it back onto Home instead of just opening it.',
-                'Settings → Home chooses what the lower shelf shows: Consoles, Quick picks, or hidden ' +
-                    '(apps-only Home).'
+                'Settings → Home can hide or restore the Apps row, and chooses what the lower shelf shows: ' +
+                    'Consoles, Quick picks, or hidden. The lower shelf moves up when Apps is hidden.'
             ]
         },
         {

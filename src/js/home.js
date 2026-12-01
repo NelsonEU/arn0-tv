@@ -688,6 +688,16 @@
         renderHome();
     }
 
+    function appsVisible() {
+        return Prefs.get().appsVisible !== false;
+    }
+
+    function setAppsVisible(visible) {
+        Prefs.get().appsVisible = !!visible;
+        Prefs.save();
+        renderHome();
+    }
+
     function shelfMode() {
         var mode = Prefs.get().shelfMode;
         return mode === 'quick' || mode === 'hidden' ? mode : 'consoles';
@@ -1203,7 +1213,10 @@
         var home = $('home');
         if (home) {
             home.classList.toggle('home-apps-multi', multi);
+            home.classList.toggle('home-apps-hidden', !appsVisible());
         }
+        var section1 = $('apps-section');
+        if (section1) section1.classList.toggle('hidden', !appsVisible());
 
         var row = $('apps-row');
         row.className = multi ? 'home-apps-grid grid' : 'row-track';
@@ -2448,7 +2461,8 @@
                     top.push($('music-btn-prev'), $('music-btn-play'), $('music-btn-next'));
                 }
                 top.push($('gear'));
-                var rowsOut = [top].concat(appsFocusRows());
+                var rowsOut = [top];
+                if (appsVisible()) rowsOut = rowsOut.concat(appsFocusRows());
                 var inputsSection = $('inputs-section');
                 if (inputsSection && !inputsSection.classList.contains('hidden')) {
                     if (shelfMode() === 'quick') rowsOut = rowsOut.concat(quickFocusRows());
@@ -2678,6 +2692,8 @@
         setHomeItems: setHomeItems,
         inputs: inputs,
         setInputs: setInputs,
+        appsVisible: appsVisible,
+        setAppsVisible: setAppsVisible,
         shelfMode: shelfMode,
         setShelfMode: setShelfMode,
         quickCols: quickCols,

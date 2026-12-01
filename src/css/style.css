@@ -603,6 +603,10 @@ html.tiles-compact #home.home-apps-multi #inputs-section > .row-more {
     top: 788px;
 }
 
+#home.home-apps-hidden #inputs-section {
+    top: 380px;
+}
+
 #home.home-apps-multi #apps-section .row-viewport {
     width: 1652px;
     margin-left: -12px;

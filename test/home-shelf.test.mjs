@@ -5,6 +5,7 @@ import { createLauncherSandbox } from './harness.mjs';
 test('new shelf preferences keep Consoles as the non-breaking default', function () {
     var ctx = createLauncherSandbox();
     var prefs = ctx.Prefs.get();
+    assert.equal(prefs.appsVisible, true);
     assert.equal(prefs.shelfMode, 'consoles');
     assert.equal(prefs.quickRows, 1);
     assert.deepEqual(Array.from(prefs.quickPicks), []);
