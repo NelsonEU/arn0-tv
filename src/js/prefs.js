@@ -182,6 +182,10 @@
                 }
                 if (Array.isArray(saved.home) && saved.home.length) prefs.home = saved.home;
                 if (Array.isArray(saved.inputs)) prefs.inputs = saved.inputs;
+                if (typeof saved.appsVisible === 'boolean') prefs.appsVisible = saved.appsVisible;
+                if (typeof saved.shelfLabelsVisible === 'boolean') {
+                    prefs.shelfLabelsVisible = saved.shelfLabelsVisible;
+                }
                 if (saved.shelfMode === 'consoles' || saved.shelfMode === 'quick' || saved.shelfMode === 'hidden') {
                     prefs.shelfMode = saved.shelfMode;
                 }

@@ -20,6 +20,15 @@ test('clock layout and wallpaper dimming have readable defaults', function () {
     assert.equal(prefs.wallpaper.dim, 0);
 });
 
+test('Apps row and shelf label visibility survive a reload', function () {
+    var ctx = createLauncherSandbox({
+        prefs: { appsVisible: false, shelfLabelsVisible: false }
+    });
+    var prefs = ctx.Prefs.get();
+    assert.equal(prefs.appsVisible, false);
+    assert.equal(prefs.shelfLabelsVisible, false);
+});
+
 test('existing console preferences survive the new shelf settings', function () {
     var ctx = createLauncherSandbox({
         prefs: {
