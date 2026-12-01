@@ -60,6 +60,36 @@ Almost everything is in **Settings** (gear on Home):
 | **System** | Navigation sound, TV Settings, and Samsung Home |
 | **Advanced** | Refresh the app list, open Lab, or reset settings |
 
+### Settings map
+
+Settings is one scrollable list. The map shows which section contains each entry; rows such as Clock and Background open detail pages.
+
+```mermaid
+flowchart TD
+    S["Settings · scrollable list"]
+    S --> Help["How Arn0+ works"]
+    S --> H["Home & Appearance"]
+    H --> Layout["Apps row · Shelf labels · Lower shelf"]
+    H --> Manage["Quick picks · Consoles"]
+    H --> Clock["Clock"]
+    Clock --> ClockOptions["Show clock · size · position · format · date · time zone · internet sync"]
+    H --> Appearance["Appearance"]
+    Appearance --> Look["Font · app names · header plate · tiles · focus · icon background · system stats"]
+    H --> Weather["Weather"]
+    S --> B["Background & Screen saver"]
+    B --> Background["Background"]
+    Background --> Wallpaper["Mode · dimming · sources · photos · pins"]
+    B --> Saver["Screen saver"]
+    Saver --> SaverOptions["Delay · photo interval · go dark · hide text · drift · blur"]
+    B --> Pins["Clear saved pins · restore hidden bundled photos"]
+    S --> Music["Music & Radio"]
+    Music --> MusicOptions["Radio · custom streams · Navidrome / Subsonic"]
+    S --> System["System"]
+    System --> SystemOptions["Navigation sound · TV Settings · Samsung Home"]
+    S --> Advanced["Advanced"]
+    Advanced --> AdvancedOptions["Refresh apps · Lab · reset settings"]
+```
+
 Set **Lower shelf** to **Quick picks** in Home & Appearance, then use **Add shortcut** to pin an app, configured console, built-in or custom radio stream, your whole custom stream list, SomaFM station, Navidrome playlist, wallpaper action, Live provider, TV Settings, the screen saver, or Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
 
 **Settings → Home & Appearance → Consoles** manages every console the same way no matter which shelf is active: add one, tap OK on one for its full Options (HDMI port, logo, color, opens behaviour, rename, remove), or hold OK to reorder.
