@@ -1246,7 +1246,7 @@ html.tiles-compact .quick-home-badge {
        was sized for the controls + text to roughly fill the original 536px zone. */
     flex: 0 1 360px;
     max-width: 360px;
-    text-align: left;
+    text-align: center;
 }
 
 .music-now-title {

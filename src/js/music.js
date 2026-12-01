@@ -952,6 +952,9 @@
         else play();
     }
 
+    // Match .marquee-track > span padding-right: this gap separates the duplicated copies.
+    var MARQUEE_GAP_PX = 48;
+
     function barVisible() {
         var bar = document.getElementById('music-bar');
         return !!(bar && !bar.classList.contains('hidden'));
@@ -990,7 +993,8 @@
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 if (!el.contains(track)) return;
-                if (track.scrollWidth <= el.clientWidth + 1) {
+                // The first copy includes the 48px inter-copy gap; don't marquee text that itself fits.
+                if (track.scrollWidth <= el.clientWidth + MARQUEE_GAP_PX + 1) {
                     el.textContent = text;
                     el.setAttribute('data-marquee', key);
                     return;
