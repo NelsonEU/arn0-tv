@@ -20,11 +20,26 @@ test('clock layout and wallpaper dimming have readable defaults', function () {
     assert.equal(prefs.wallpaper.dim, 0);
 });
 
-test('Apps row and shelf label visibility survive a reload', function () {
+test('all new appearance and Home visibility preferences survive a reload', function () {
     var ctx = createLauncherSandbox({
-        prefs: { appsVisible: false, shelfLabelsVisible: false }
+        prefs: {
+            wallpaper: { dim: 0.36 },
+            appearance: {
+                showClock: false,
+                clockSize: 'large',
+                clockPosition: 'right',
+                homePlate: false
+            },
+            appsVisible: false,
+            shelfLabelsVisible: false
+        }
     });
     var prefs = ctx.Prefs.get();
+    assert.equal(prefs.wallpaper.dim, 0.36);
+    assert.equal(prefs.appearance.showClock, false);
+    assert.equal(prefs.appearance.clockSize, 'large');
+    assert.equal(prefs.appearance.clockPosition, 'right');
+    assert.equal(prefs.appearance.homePlate, false);
     assert.equal(prefs.appsVisible, false);
     assert.equal(prefs.shelfLabelsVisible, false);
 });
