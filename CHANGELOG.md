@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Settings
-- Home → Apps row can hide the app shelf; a visible lower shelf moves up to use the space
+- Home → Apps row can hide the app shelf while leaving its space open; the lower shelf stays in place
 - Appearance → Clock can now hide the clock on both Home and the screen saver, set the Home clock size and position; Appearance → Header plate can remove the translucent Home header and Settings-gear backgrounds
 - Background → Wallpaper dimming adds Off / Light / Medium / Strong options to darken the Home wallpaper without dimming menus or tiles
 
