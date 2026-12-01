@@ -15,16 +15,16 @@
             body: [
                 'Home has a top bar for the clock, weather, music controls, and Settings. Below it are the ' +
                     'Apps row and an optional lower shelf.',
-                'Settings → Home → Apps row hides or restores the Apps row. Hiding it leaves an empty space; ' +
+                'Settings → Home & Appearance → Apps row hides or restores the Apps row. Hiding it leaves an empty space; ' +
                     'the lower shelf does not move up. Shelf labels hides the “Apps” and lower-shelf headings ' +
                     'without moving either row.',
-                'Use Settings → Home → Lower shelf to show Consoles, Quick picks, or no lower shelf.',
+                'Use Settings → Home & Appearance → Lower shelf to show Consoles, Quick picks, or no lower shelf.',
                 'Hold OK on an app, console, or Quick pick to pick it up. Use ◀▶ to move it, then OK or Back ' +
                     'to place it. ▼ removes it from Home. For consoles, ▲ opens options such as rename, logo, ' +
                     'HDMI port, and remove.',
                 'Removing an app from Home only removes its Home tile; it remains installed and available in ' +
                     'All apps. Removing a console or Quick pick removes that shortcut. Consoles can be added ' +
-                    'again in Settings → Home → Consoles; Quick picks can be added again from the + tile.',
+                    'again in Settings → Home & Appearance → Consoles; Quick picks can be added again from the + tile.',
                 'Hold OK on an app in All apps to add it to Home instead of launching it.'
             ]
         },
@@ -33,12 +33,12 @@
             body: [
                 'Quick picks is a shelf for shortcuts you choose. It can contain apps, consoles, radio ' +
                     'stations, playlists, or wallpaper actions.',
-                'Add a shortcut from the + tile on Home, or choose Settings → Home → Quick picks → Add ' +
+                'Add a shortcut from the + tile on Home, or choose Settings → Home & Appearance → Quick picks → Add ' +
                     'shortcut. Pick a shortcut type, then choose the app, station, playlist, console, or ' +
                     'background action it should open.',
                 'Radio shortcuts can open a built-in station, a SomaFM channel, or one of your custom URLs. ' +
                     '“Your list · all streams” steps through your custom URLs when you press Next.',
-                'Console shortcuts use a console already in Settings → Home → Consoles, or let you add one ' +
+                'Console shortcuts use a console already in Settings → Home & Appearance → Consoles, or let you add one ' +
                     'without leaving the picker.',
                 'Wallpaper shortcuts can select Photo, Off, or a specific Live provider. A provider shortcut ' +
                     'shows a thumbnail after its first photo is cached.',
@@ -46,7 +46,7 @@
                     'opens the TV’s settings; Back exits the screen saver; Samsung Home opens Smart Hub.',
                 'On Home, hold OK to pick up a shortcut, use ◀▶ to move it, then press OK or Back to place it. ' +
                     '▼ removes it.',
-                'In Settings → Home → Quick picks, tap OK to remove a shortcut. Hold OK, then use ▲▼ to ' +
+                'In Settings → Home & Appearance → Quick picks, tap OK to remove a shortcut. Hold OK, then use ▲▼ to ' +
                     'reorder the list.',
                 'The shelf supports up to 23 shortcuts and scrolls horizontally.'
             ]
@@ -61,7 +61,7 @@
                 'The Opens setting either switches the TV to that HDMI input or keeps you inside Arn0+. ' +
                     'In-app mode is useful for a media box you access through an app; Back returns to Home.',
                 'Console shortcuts can also live on the Quick picks shelf. Manage all consoles from ' +
-                    'Settings → Home → Consoles, no matter which lower shelf is active.',
+                    'Settings → Home & Appearance → Consoles, no matter which lower shelf is active.',
                 'In the console list, tap OK for options or hold OK and use ▲▼ to reorder. A console used as ' +
                     'a Quick pick has the same options menu.'
             ]
@@ -69,7 +69,7 @@
         {
             title: 'Live backgrounds',
             body: [
-                'Open Settings → Atmosphere → Background to choose Off, Photo, or Live. Photo holds a ' +
+                'Open Settings → Background & Screen saver → Background to choose Off, Photo, or Live. Photo holds a ' +
                     'still; Live picks new images online. Saved photos can also be rotated.',
                 'Live sources include Bing, NASA APOD, Wikimedia Picture of the Day, Wallhaven (SFW), ' +
                     'Unsplash, and Immich. Unsplash needs an Access Key; Immich needs a shared album link.',
@@ -87,10 +87,10 @@
         {
             title: 'Music & Radio',
             body: [
-                'Settings → Music offers online Radio (Radio Record, SomaFM, or your own stream URLs) or ' +
+                'Settings → Music & Radio → Music offers online Radio (Radio Record, SomaFM, or your own stream URLs) or ' +
                     'your Navidrome / Subsonic library. Radio needs no server; a library can play random ' +
                     'tracks or a chosen playlist.',
-                'Add a custom stream at Settings → Music → Radio → Your list → Add custom stream URL. Use a ' +
+                'On the Music page, go to Radio → Your list → Add custom stream URL. Use a ' +
                     'direct audio-stream address, not a web page, YouTube link, or playlist file.',
                 'The Home controls and radio Quick picks use the same Music settings. A Quick pick can start ' +
                     'a station, SomaFM channel, playlist, or your full custom-stream list.',
@@ -102,7 +102,7 @@
         {
             title: 'Screen saver',
             body: [
-                'Settings → Screen saver controls when it starts, how often photos change, when the display ' +
+                'Settings → Background & Screen saver → Screen saver controls when it starts, how often photos change, when the display ' +
                     'goes dark, and the photo drift and blur fill.',
                 'A quick key press acts immediately: ◀▶ changes the photo, ▲▼ changes the music, OK pauses ' +
                     'or resumes music, and Back exits.',
@@ -117,7 +117,7 @@
         {
             title: 'Appearance & Weather',
             body: [
-                'Settings → Appearance controls the Home clock, tile layout, and overall look. Choose a ' +
+                'Settings → Home & Appearance → Appearance controls the Home clock, tile layout, and overall look. Choose a ' +
                     '12- or 24-hour clock, show or hide the date, pick a date language, and choose a font.',
                 'Show clock affects both Home and the screen saver. Home clock size and position affect ' +
                     'Home only. Position moves the clock block left, center, or right; the clock remains ' +
@@ -125,9 +125,9 @@
                 'Header plate turns the translucent background behind the Home header and Settings gear on ' +
                     'or off. Tile size, one or two Home rows, focus style, app-name visibility, and Icon ' +
                     'background are also configurable. Compact tiles fit more apps and enable the second row.',
-                'Settings → Weather sets a place automatically or by search, and chooses °C or °F. Its ' +
+                'Settings → Home & Appearance → Weather sets a place automatically or by search, and chooses °C or °F. Its ' +
                     'forecast can appear on Home and the screen saver.',
-                'The clock follows the Weather place’s time zone by default. In Appearance → Clock → Time ' +
+                'The clock follows the Weather place’s time zone by default. In Home & Appearance → Clock → Time ' +
                     'zone, choose Automatic or a fixed UTC offset. Daylight saving adds one hour to a fixed ' +
                     'offset; named time zones handle daylight saving automatically.',
                 'Sync with internet corrects a TV clock that has drifted or is inaccurate. It checks an ' +
@@ -138,7 +138,7 @@
         {
             title: 'System',
             body: [
-                'Turn on Settings → Appearance → System stats to show CPU load, memory status, and storage ' +
+                'Turn on Home & Appearance → Appearance → System stats to show CPU load, memory status, and storage ' +
                     'used in one line at the top-right of Home. It is off by default.',
                 'Tizen reports CPU load and memory status, but not CPU temperature or exact RAM usage. ' +
                     'System stats shows only the information the TV provides.'

@@ -51,20 +51,18 @@ Almost everything is in **Settings** (gear on Home):
 
 | Area | What to set |
 | --- | --- |
-| **Atmosphere → Background** | Off / Photo / Rotate / Live; wallpaper dimming; Mix Mode; sources; Wallhaven category; Unsplash key; Immich share link |
-| **Weather** | Place (auto / search) and °C / °F |
-| **Music** | Radio station or Subsonic server; play / next / volume |
-| **Screen saver** | Delay, photo interval, go-dark |
-| **Home** | Show / hide the Apps row and shelf labels; choose Consoles, Quick picks, or hide the lower shelf |
-| **Appearance** | Show / hide the clock (Home and screen saver), Home clock size / position, clock style, date, font, app name labels, and the Home header plate |
-| **Appearance → Icon background** | Off / Subtle / Solid — makes every tile's own colored backdrop more opaque, so it doesn't wash out on a bright or busy wallpaper (off by default) |
-| **Appearance → Clock → Time zone** | A list page (Daylight saving toggle, Automatic, UTC−12 … UTC+14) to override the Weather place's detected time zone, in case auto-detection doesn't fit |
-| **Appearance → Clock → Sync with internet** | Corrects the TV's own clock against an internet time source (off by default) — fixes *when* the clock thinks it is; the zone/offset above still decides how it's shown |
-| **Appearance → System stats** | Live CPU load, memory pressure, and storage used, as a single plain text line in the top-right corner of Home (off by default) |
+| **Home & Appearance** | Apps row, shelf labels, lower shelf, Quick picks, Consoles, clock, weather, tiles, and Home styling |
+| **Home & Appearance → Clock** | Show / hide the clock (Home and screen saver), Home clock size and position, 12/24-hour format, date, time zone, and internet sync |
+| **Home & Appearance → Appearance** | Font, app names, header plate, tile size and rows, focus style, icon background, and system stats |
+| **Background & Screen saver → Background** | Off / Photo / Live, wallpaper dimming, Mix and sources, portrait photos, Unsplash key, Immich link, and saved photos |
+| **Background & Screen saver → Screen saver** | Start delay, photo interval, go-dark time, text visibility, drift, and blur fill |
+| **Music & Radio** | Radio, custom streams, or a Navidrome / Subsonic library; playback and volume controls |
+| **System** | Navigation sound, TV Settings, and Samsung Home |
+| **Advanced** | Refresh the app list, open Lab, or reset settings |
 
-When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to TV Settings, the screen saver, or Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
+Set **Lower shelf** to **Quick picks** in Home & Appearance, then use **Add shortcut** to pin an app, configured console, built-in or custom radio stream, your whole custom stream list, SomaFM station, Navidrome playlist, wallpaper action, Live provider, TV Settings, the screen saver, or Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
 
-**Settings → Home → Consoles** manages every console the same way no matter which shelf is active: add one, tap OK on one for its full Options (HDMI port, logo, color, opens behaviour, rename, remove), or hold OK to reorder.
+**Settings → Home & Appearance → Consoles** manages every console the same way no matter which shelf is active: add one, tap OK on one for its full Options (HDMI port, logo, color, opens behaviour, rename, remove), or hold OK to reorder.
 
 A short in-app guide lives at **Settings → Help → How Arn0+ works**, covering Home, Quick picks,
 Consoles, Live backgrounds, Music & Radio, Screen saver, and Appearance & Weather.

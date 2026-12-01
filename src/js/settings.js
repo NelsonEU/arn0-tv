@@ -1,6 +1,6 @@
 /*
- * Settings hub: one scrollable index with the original groups as section headers
- * (Home screen / Atmosphere / Samsung / Advanced), then detail pages.
+ * Settings hub: one scrollable index grouped by the part of the TV experience each setting changes,
+ * then detail pages.
  * Intermediate group pages are removed so OK opens the setting directly.
  */
 (function () {
@@ -96,7 +96,6 @@
                 value: screensaverSummary(),
                 run: function () { UI.show('screensaver-settings'); }
             },
-            { label: 'Music', value: musicSummary(), run: function () { UI.show('music-settings'); } },
             { label: 'Clear saved pins', value: pinsSummary(), kind: 'action', run: clearSavedPins }
         ];
         var hidden = window.Wallpaper && Wallpaper.hiddenBundledCount
@@ -179,28 +178,35 @@
     }
 
     function hubEntries() {
-        // Apps and console tiles are still managed on Home; this chooses what the lower shelf shows.
+        // Keep the hub flat, but group settings by the part of the TV experience they change.
         return [
-            { label: 'How Arn0+ works', run: function () { UI.show('help'); } }
+            { label: 'How Arn0+ works', run: function () { UI.show('help'); } },
+            { section: 'Home & Appearance' },
+            { label: 'Apps row', value: appsRowLabel(), run: setAppsRowMenu },
+            { label: 'Shelf labels', value: shelfLabelsLabel(), run: setShelfLabelsMenu },
+            { label: 'Lower shelf', value: shelfLabel(), run: setShelfModeMenu },
+            { label: 'Quick picks', value: quickCountLabel(), run: function () {
+                UI.show('quick-pick-manage');
+            } },
+            { label: 'Consoles', value: consoleCountLabel(), run: function () {
+                UI.show('console-manage');
+            } }
         ]
-            .concat([{ section: 'Atmosphere' }])
+            .concat(SettingsAdvanced.preferenceEntries())
+            .concat([{ section: 'Background & Screen saver' }])
             .concat(atmosphereEntries())
-            .concat([{ section: 'Home' }])
+            .concat([{ section: 'Music & Radio' }])
+            .concat([{
+                label: 'Music',
+                value: musicSummary(),
+                run: function () { UI.show('music-settings'); }
+            }])
+            .concat([{ section: 'System' }])
+            .concat(SettingsAdvanced.systemEntries())
             .concat([
-                { label: 'Apps row', value: appsRowLabel(), run: setAppsRowMenu },
-                { label: 'Shelf labels', value: shelfLabelsLabel(), run: setShelfLabelsMenu },
-                { label: 'Lower shelf', value: shelfLabel(), run: setShelfModeMenu },
-                { label: 'Quick picks', value: quickCountLabel(), run: function () {
-                    UI.show('quick-pick-manage');
-                } },
-                { label: 'Consoles', value: consoleCountLabel(), run: function () {
-                    UI.show('console-manage');
-                } },
                 { label: 'TV Settings', run: openTvSettings },
                 { label: 'Samsung Home', run: openSamsungHome }
             ])
-            .concat([{ section: 'Preferences' }])
-            .concat(SettingsAdvanced.preferenceEntries())
             .concat([{ section: 'Advanced' }])
             .concat(SettingsAdvanced.entries());
     }
