@@ -16,15 +16,15 @@
     function appearanceBlocks() {
         var clock = [
             {
-                title: 'Clock',
-                key: 'clock',
-                options: [['24h', '24-hour'], ['12h', '12-hour']]
-            },
-            {
                 title: 'Show clock',
                 key: 'showClock',
                 note: 'Shows the clock on Home and the screen saver.',
                 options: [[true, 'Show'], [false, 'Hide']]
+            },
+            {
+                title: 'Clock',
+                key: 'clock',
+                options: [['24h', '24-hour'], ['12h', '12-hour']]
             },
             {
                 title: 'Home clock size',
