@@ -272,6 +272,10 @@
         home.classList.toggle('names-never', p.names === 'never');
         home.classList.toggle('no-date', !p.showDate);
         home.classList.toggle('clock-hidden', p.showClock === false);
+        home.classList.toggle('clock-small', p.clockSize === 'small');
+        home.classList.toggle('clock-large', p.clockSize === 'large');
+        home.classList.toggle('clock-left', p.clockPosition === 'left');
+        home.classList.toggle('clock-right', p.clockPosition === 'right');
         home.classList.toggle('header-plate-off', p.homePlate === false);
         var screensaver = document.getElementById('screensaver');
         if (screensaver) screensaver.classList.toggle('clock-hidden', p.showClock === false);

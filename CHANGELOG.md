@@ -3,7 +3,8 @@
 ## Unreleased
 
 ### Settings
-- Appearance → Clock can now hide the clock on both Home and the screen saver; Appearance → Header plate can remove the translucent Home header and Settings-gear backgrounds
+- Appearance → Clock can now hide the clock on both Home and the screen saver, set the Home clock size and alignment; Appearance → Header plate can remove the translucent Home header and Settings-gear backgrounds
+- Background → Wallpaper dimming adds Off / Light / Medium / Strong options to darken the Home wallpaper without dimming menus or tiles
 
 ## 0.9.3
 

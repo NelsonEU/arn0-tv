@@ -27,6 +27,18 @@
                 options: [[true, 'Show'], [false, 'Hide']]
             },
             {
+                title: 'Home clock size',
+                key: 'clockSize',
+                note: 'Changes the Home clock size; the screen-saver clock keeps its own layout.',
+                options: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]
+            },
+            {
+                title: 'Home clock position',
+                key: 'clockPosition',
+                note: 'Aligns the Home clock within its header area.',
+                options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']]
+            },
+            {
                 title: 'Date',
                 key: 'showDate',
                 note: 'Shows under the clock on Home and the screen saver.',

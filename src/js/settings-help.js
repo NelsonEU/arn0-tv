@@ -86,6 +86,7 @@
                 'Pin a Live photo you like — from the screen saver (hold OK → Keep this picture) or from ' +
                     'Settings → Atmosphere → Background — so it is always available even when offline, and ' +
                     'shows up under Rotate.',
+                'Wallpaper dimming in Background darkens the Home photo without darkening the menus or tiles.',
                 'A Quick pick can point at a specific Live provider (its tile shows that provider’s own ' +
                     'thumbnail) or at the generic Live photos mode (whichever provider is currently active).'
             ]
@@ -129,8 +130,9 @@
             title: 'Appearance & Weather',
             body: [
                 'Settings → Appearance sets the clock style (12/24-hour, with or without the date), lets ' +
-                    'you hide the clock on both Home and the screen saver, and controls the Home header plate, ' +
-                    'font, tile size (Comfortable or Compact), and app-name labels.',
+                    'you hide the clock on both Home and the screen saver, adjust the Home clock size and ' +
+                    'alignment, and control the Home header plate, font, tile size (Comfortable or Compact), ' +
+                    'and app-name labels.',
                 'Compact tiles fit more apps on screen at once and are also what makes room for a second ' +
                     'Home row when that option is on.',
                 'Settings → Appearance → Icon background (Off by default) makes every tile\u2019s own ' +

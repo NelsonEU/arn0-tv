@@ -51,6 +51,7 @@
                 // When false, Live/Use-now skip new portraits (oh > ow) when size is known.
                 // An already-showing tall shot can stay; Home cover-crops it.
                 allowPortrait: wallSeed.allowPortrait != null ? !!wallSeed.allowPortrait : false,
+                dim: 0,                  // Home wallpaper dimming alpha: 0 | 0.12 | 0.24 | 0.36
                 lastChange: 0
             },
             screensaver: {
@@ -98,6 +99,8 @@
                 clock: '24h',           // '24h' | '12h' (default 24-hour)
                 showClock: true,        // Home and screen saver clock visibility
                 showDate: true,
+                clockSize: 'normal',    // Home clock: 'small' | 'normal' | 'large'
+                clockPosition: 'center', // Home clock alignment: 'left' | 'center' | 'right'
                 homePlate: true,        // Soft transparent plate behind the Home header and Settings gear
                 locale: cfg.locale || 'en-GB',
                 font: 'manrope',        // see Appearance.FONTS

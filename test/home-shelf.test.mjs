@@ -10,6 +10,14 @@ test('new shelf preferences keep Consoles as the non-breaking default', function
     assert.deepEqual(Array.from(prefs.quickPicks), []);
 });
 
+test('clock layout and wallpaper dimming have readable defaults', function () {
+    var ctx = createLauncherSandbox();
+    var prefs = ctx.Prefs.get();
+    assert.equal(prefs.appearance.clockSize, 'normal');
+    assert.equal(prefs.appearance.clockPosition, 'center');
+    assert.equal(prefs.wallpaper.dim, 0);
+});
+
 test('existing console preferences survive the new shelf settings', function () {
     var ctx = createLauncherSandbox({
         prefs: {

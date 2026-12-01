@@ -136,6 +136,18 @@ html, body {
     display: block;
 }
 
+/* Adjustable, uniform Home-wallpaper dimming. Kept below the live-image readability scrim and UI. */
+#bg-dim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+
 /*
  * Same readability darkening prepare-wallpapers.mjs bakes into bundled JPEGs. Only shown for
  * remote live images (one static layer — not the multi-radial glow the Lab probe ruled out).
@@ -258,6 +270,28 @@ h1, h2 {
     align-self: flex-start;
 }
 
+
+#home.clock-small #time {
+    font-size: 108px;
+}
+
+#home.clock-small #time-suffix { font-size: 36px; }
+#home.clock-small #date { font-size: 28px; }
+
+#home.clock-large #time {
+    font-size: 156px;
+}
+
+#home.clock-large #time-suffix { font-size: 50px; }
+#home.clock-large #date { font-size: 38px; }
+
+#home.clock-left .clock-main { align-items: flex-start; }
+#home.clock-left #time,
+#home.clock-left #date { text-align: left; }
+
+#home.clock-right .clock-main { align-items: flex-end; }
+#home.clock-right #time,
+#home.clock-right #date { text-align: right; }
 
 #time {
     font-size: 132px;

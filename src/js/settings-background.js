@@ -112,6 +112,12 @@
             modes.appendChild(chip(m[1], p.mode === m[0], { kind: 'mode', key: m[0] }));
         });
 
+        var dimming = $('bg-dimming');
+        dimming.innerHTML = '';
+        [[0, 'Off'], [0.12, 'Light'], [0.24, 'Medium'], [0.36, 'Strong']].forEach(function (o) {
+            dimming.appendChild(chip(o[1], Number(p.dim) === o[0], { kind: 'dimming', value: o[0] }));
+        });
+
         var intervals = $('bg-interval');
         intervals.innerHTML = '';
         BG_INTERVAL_PRESETS.forEach(function (key) {
@@ -549,6 +555,13 @@
             });
             options.push({ label: 'Done', kind: 'action' });
             UI.menu('Manage custom topics', options);
+            return;
+        }
+        if (item.kind === 'dimming') {
+            p.dim = item.value;
+            Prefs.save();
+            Wallpaper.applyDim();
+            redrawBackground();
             return;
         }
         if (item.kind === 'allowPortrait') {

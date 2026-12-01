@@ -546,6 +546,14 @@
         if (el) el.classList.toggle('hidden', !on);
     }
 
+    function applyDim() {
+        var el = document.getElementById('bg-dim');
+        if (!el) return;
+        var alpha = Number(Prefs.get().wallpaper.dim);
+        if (!isFinite(alpha)) alpha = 0;
+        el.style.opacity = String(Math.max(0, Math.min(0.45, alpha)));
+    }
+
     var photoUrls = PhotoUtil.photoUrls;
     var orientedSize = PhotoUtil.orientedSize;
 
@@ -697,6 +705,7 @@
 
     function apply() {
         var p = Prefs.get().wallpaper;
+        applyDim();
         if (p.mode === 'off') {
             display(null);
             return;
@@ -896,6 +905,7 @@
         interval: interval,
         pickNext: pickNext,
         apply: apply,
+        applyDim: applyDim,
         next: next,
         homeShown: homeShown,
         start: start,
