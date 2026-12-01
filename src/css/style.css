@@ -1283,10 +1283,10 @@ html.tiles-compact .quick-home-badge {
     animation: marquee-x 14s linear 3 forwards;
 }
 
-/* Keep scrolling while play/next is focused (see Music.showFull). */
+/* Extend an in-flight marquee without changing its animation or resetting its position on focus. */
 .marquee.marquee-loop.scroll .marquee-track,
 .music-bar.marquee-hold .marquee.scroll .marquee-track {
-    animation: marquee-x 14s linear infinite;
+    animation-iteration-count: infinite;
 }
 
 @keyframes marquee-x {
