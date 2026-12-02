@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+## 0.9.5
+
+### Home
+- Top Home layout lets you reorder Clock, Weather, and Music and enable or disable each item; disabled items stop their related feature
+
 ### Settings
 - Settings hub rows now include a short description directly beneath each choice
-- Top Home layout lists Clock, Weather, and Music together; hold OK and use ▲/▼ to reorder, or press OK to enable/disable the focused item
-- Hidden Home items also disable their feature: Music stops, Weather stops fetching, and Clock hides on Home and the screen saver
+
+### Background & Screen saver
 - Live photos can be excluded from Background or the screen-saver menu, then restored from Settings → Excluded Live photos using thumbnails
 
 ## 0.9.4
