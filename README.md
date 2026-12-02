@@ -51,10 +51,12 @@ Almost everything is in **Settings** (gear on Home):
 
 | Area | What to set |
 | --- | --- |
-| **Home & Appearance** | Apps row, shelf labels, lower shelf, Quick picks, Consoles, clock, weather, tiles, and Home styling |
-| **Home & Appearance → Clock** | Show / hide the clock (Home and screen saver), Home clock size and position, 12/24-hour format, date, time zone, and internet sync |
+| **Home & Appearance** | Top Home layout, Apps row, shelf labels, lower shelf, Quick picks, Consoles, clock, weather, tiles, and Home styling |
+| **Home & Appearance → Top Home layout** | Reorder Clock, Weather, and Music by holding OK and moving with ▲/▼; press OK to show or hide each item (Hidden disables it) |
+| **Home & Appearance → Clock** | Home clock size, 12/24-hour format, date, time zone, and internet sync |
 | **Home & Appearance → Appearance** | Font, app names, header plate, tile size and rows, focus style, icon background, and system stats |
 | **Background & Screen saver → Background** | Off / Photo / Live, wallpaper dimming, Mix and sources, portrait photos, Unsplash key, Immich link, and saved photos |
+| **Background & Screen saver → Excluded Live photos** | View excluded pictures as thumbnails and restore them to Live rotation |
 | **Background & Screen saver → Screen saver** | Start delay, photo interval, go-dark time, text visibility, drift, and blur fill |
 | **Music & Radio** | Radio, custom streams, or a Navidrome / Subsonic library; playback and volume controls |
 | **System** | Navigation sound, TV Settings, and Samsung Home |
@@ -62,17 +64,17 @@ Almost everything is in **Settings** (gear on Home):
 
 ### Settings map
 
-Settings is one scrollable list. The map shows which section contains each entry; rows such as Clock and Background open detail pages.
+Settings is one scrollable list. The map shows which section contains each entry; rows such as Top Home layout, Clock, and Background open detail pages.
 
 ```mermaid
 flowchart TD
     S["Settings · scrollable list"]
     S --> Help["How Arn0+ works"]
     S --> H["Home & Appearance"]
-    H --> Layout["Apps row · Shelf labels · Lower shelf"]
+    H --> Layout["Top Home layout · Apps row · Shelf labels · Lower shelf"]
     H --> Manage["Quick picks · Consoles"]
     H --> Clock["Clock"]
-    Clock --> ClockOptions["Show clock · size · position · format · date · time zone · internet sync"]
+    Clock --> ClockOptions["Size · format · date · time zone · internet sync"]
     H --> Appearance["Appearance"]
     Appearance --> Look["Font · app names · header plate · tiles · focus · icon background · system stats"]
     H --> Weather["Weather"]
@@ -81,6 +83,7 @@ flowchart TD
     Background --> Wallpaper["Mode · dimming · sources · photos · pins"]
     B --> Saver["Screen saver"]
     Saver --> SaverOptions["Delay · photo interval · go dark · hide text · drift · blur"]
+    B --> Excluded["Excluded Live photos · restore by thumbnail"]
     B --> Pins["Clear saved pins · restore hidden bundled photos"]
     S --> Music["Music & Radio"]
     Music --> MusicOptions["Radio · custom streams · Navidrome / Subsonic"]

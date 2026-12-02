@@ -285,19 +285,7 @@ h1, h2 {
 #home.clock-large #time-suffix { font-size: 50px; }
 #home.clock-large #date { font-size: 38px; }
 
-/* Move the clock block among its siblings; its contents stay centered in whichever block it uses. */
-#home.clock-left .clock-main { order: 0; }
-#home.clock-left .home-weather { order: 1; }
-#home.clock-left .music-bar { order: 2; }
-
-#home.clock-center .home-weather { order: 0; }
-#home.clock-center .clock-main { order: 1; }
-#home.clock-center .music-bar { order: 2; }
-
-#home.clock-right .home-weather { order: 0; }
-#home.clock-right .music-bar { order: 1; }
-#home.clock-right .clock-main { order: 2; }
-
+/* Each Home header block gets its order from Settings → Top Home layout. */
 #time {
     font-size: 132px;
     font-weight: 300;
@@ -321,12 +309,7 @@ h1, h2 {
     text-align: center;
 }
 
-.home-weather {
-    position: relative;
-}
-
 .music-bar {
-    position: relative;
     flex-direction: row;
     justify-content: center;
     gap: 14px;
@@ -362,7 +345,15 @@ h1, h2 {
 .home-sys-item.critical { color: #e05a4e; }
 
 
-/* Clean vertical rules in the console gutters. */
+/* Clean vertical rules on every visible zone after the first. JS sorts these by the configured
+   Home position and reapplies the marker whenever Weather or Music becomes visible/hidden. */
+.clock-main,
+.home-weather,
+.music-bar {
+    position: relative;
+}
+
+.clock-main::before,
 .home-weather::before,
 .music-bar::before {
     content: '';
@@ -372,6 +363,13 @@ h1, h2 {
     bottom: 14%;
     width: 1px;
     background: rgba(220, 224, 232, 0.28);
+    display: none;
+}
+
+.clock-main.header-separator::before,
+.home-weather.header-separator::before,
+.music-bar.header-separator::before {
+    display: block;
 }
 
 .home-wx-now {
@@ -1538,10 +1536,35 @@ html.tiles-compact .quick-home-badge {
 }
 
 #settings .settings-hub .setting-row {
-    min-height: 76px;
-    padding: 18px 32px;
+    min-height: 100px;
+    padding: 16px 32px;
     margin-bottom: 10px;
-    font-size: 32px;
+    font-size: 30px;
+}
+
+#settings .settings-hub .setting-copy {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+#settings .settings-hub .setting-copy .setting-label {
+    flex: none;
+}
+
+#settings .settings-hub .setting-description {
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+#settings .settings-hub .setting-row.focused .setting-description {
+    color: rgba(9, 11, 16, 0.62);
 }
 
 #settings .settings-hub .setting-row-action {
@@ -1600,6 +1623,37 @@ html.tiles-compact .quick-home-badge {
 .setting-label {
     flex: 1;
     min-width: 0;
+}
+
+#home-layout .home-layout-title {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+#home-layout .home-layout-title .setting-label {
+    flex: none;
+}
+
+#home-layout .home-layout-position {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--muted);
+}
+
+#home-layout .setting-row.focused .home-layout-position {
+    color: rgba(9, 11, 16, 0.55);
+}
+
+#home-layout .home-layout-status {
+    flex: none;
+    margin: 0;
+    padding: 12px 20px;
+    font-size: 23px;
 }
 
 .setting-row .mini {

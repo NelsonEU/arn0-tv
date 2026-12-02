@@ -108,6 +108,15 @@
                 run: restoreBundledPhotos
             });
         }
+        var excluded = window.LiveWallpaper && LiveWallpaper.excludedEntries
+            ? LiveWallpaper.excludedEntries().length : 0;
+        if (excluded) {
+            entries.push({
+                label: 'Excluded Live photos',
+                value: String(excluded),
+                run: function () { UI.show('excluded-photos'); }
+            });
+        }
         return entries;
     }
 
@@ -179,9 +188,10 @@
 
     function hubEntries() {
         // Keep the hub flat, but group settings by the part of the TV experience they change.
-        return [
+        var entries = [
             { label: 'How Arn0+ works', run: function () { UI.show('help'); } },
             { section: 'Home & Appearance' },
+            { label: 'Top Home layout', value: SettingsHomeLayout.summary(), run: function () { UI.show('home-layout'); } },
             { label: 'Apps row', value: appsRowLabel(), run: setAppsRowMenu },
             { label: 'Shelf labels', value: shelfLabelsLabel(), run: setShelfLabelsMenu },
             { label: 'Lower shelf', value: shelfLabel(), run: setShelfModeMenu },
@@ -209,7 +219,40 @@
             ])
             .concat([{ section: 'Advanced' }])
             .concat(SettingsAdvanced.entries());
+        return entries.map(function (entry) {
+            if (!entry.section) {
+                entry.description = entry.description || HUB_DESCRIPTIONS[entry.label] ||
+                    'Open to view or change this setting.';
+            }
+            return entry;
+        });
     }
+
+    var HUB_DESCRIPTIONS = {
+        'How Arn0+ works': 'A quick guide to Home, Backgrounds, Music, and remote controls.',
+        'Top Home layout': 'Reorder Clock, Weather, and Music, and enable or disable each item.',
+        'Apps row': 'Show or hide the Home apps row without changing its saved apps.',
+        'Shelf labels': 'Show or hide the headings above the lower Home shelves.',
+        'Lower shelf': 'Choose Consoles, Quick picks, or hide the lower shelf.',
+        'Quick picks': 'Add, remove, and reorder shortcuts on the Home screen.',
+        'Consoles': 'Choose which HDMI inputs appear and customize their names and icons.',
+        'Clock': 'Set the time format, date, size, time zone, and internet time sync.',
+        'Weather': 'Choose a location and temperature unit; Top Home layout controls whether it is enabled.',
+        'Appearance': 'Customize the Home font, labels, tiles, focus style, and header plate.',
+        'Background': 'Choose the wallpaper mode, Live sources, rotation, and saved photos.',
+        'Screen saver': 'Set when it starts, how photos change, and when its text dims.',
+        'Clear saved pins': 'Permanently remove all photos saved to the pin shelf.',
+        'Restore bundled photos': 'Unhide the built-in wallpapers previously hidden from Photo or Rotate.',
+        'Excluded Live photos': 'View excluded Live pictures as thumbnails and restore any of them.',
+        'Music': 'Choose a music source, configure playback, and adjust music volume.',
+        'Navigation sound': 'Enable or configure sounds made while navigating with the remote.',
+        'TV Settings': 'Open Samsung TV settings.',
+        'Samsung Home': 'Leave Arn0+ and open Samsung Smart Hub.',
+        'Refresh app list': 'Rescan the TV for installed apps and update Home.',
+        'Export settings': 'Send a diagnostic copy of settings to the configured development log.',
+        'Lab': 'Run diagnostics and view recent application logs.',
+        'Reset all settings': 'Restore Arn0+ settings to defaults. This cannot be undone.'
+    };
 
     function hubHints() {
         var focus = document.querySelector('#settings .focused');
@@ -267,6 +310,14 @@
             hints: chipDetailHints(bgOkLabel)
         });
 
+        registerChipPage('excluded-photos', {
+            el: $('excluded-photos'),
+            body: $('excluded-photos-body'),
+            onShow: SettingsBackground.renderExcludedLive,
+            activate: SettingsBackground.activateExcludedLive,
+            okLabel: 'Restore'
+        });
+
         registerChipPage('appearance', {
             el: $('appearance'),
             body: $('appearance-body'),
@@ -274,6 +325,8 @@
             activate: SettingsAppearance.activate,
             okLabel: 'Select'
         });
+
+        SettingsHomeLayout.register();
 
         registerChipPage('sound-settings', {
             el: $('sound-settings'),

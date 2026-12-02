@@ -1032,6 +1032,62 @@
         return 'Navidrome · Random';
     }
 
+    function excludeScreenSaverPicture() {
+        var w = shownPhoto;
+        if (!w) return;
+        var p = Prefs.get().wallpaper;
+        var isPin = (Wallpaper.pinsList && Wallpaper.pinsList()).some(function (pin) {
+            return pin.key === w.key;
+        });
+        var isTemp = Wallpaper.tempPhotoEntry && Wallpaper.tempPhotoEntry() &&
+            Wallpaper.tempPhotoEntry().key === w.key;
+        var isBundled = (Wallpaper.bundled && Wallpaper.bundled()).some(function (photo) {
+            return photo.key === w.key;
+        });
+        var remove = Promise.resolve(true);
+        if (isPin && Wallpaper.removePin) {
+            remove = Wallpaper.removePin(w.key);
+        } else if (isTemp && Wallpaper.clearTempPhoto) {
+            Wallpaper.clearTempPhoto();
+        } else if (isBundled && Wallpaper.hideBundled) {
+            if (!Wallpaper.hideBundled(w.key)) {
+                UI.toast('Keep at least one photo');
+                return;
+            }
+        }
+        remove.then(function (ok) {
+            if (!ok) {
+                UI.toast('Could not exclude this picture');
+                return;
+            }
+            if (p.mode === 'live' && window.LiveWallpaper && LiveWallpaper.exclude) {
+                LiveWallpaper.exclude(w).then(function (excluded) {
+                    if (!excluded) {
+                        UI.toast('Could not exclude this picture');
+                        return;
+                    }
+                    advancePhoto(true);
+                    UI.toast('Excluded from rotation');
+                });
+                return;
+            }
+            if (p.mode === 'rotate') {
+                advancePhoto(true);
+                UI.toast('Excluded from rotation');
+                return;
+            }
+            if (p.mode === 'photo') {
+                var fallback = Wallpaper.find(p.photo);
+                if (fallback && fallback.key) {
+                    p.photo = fallback.key;
+                    Prefs.save();
+                    applyPhoto(fallback);
+                }
+            }
+            UI.toast('Excluded from rotation');
+        }, function () { UI.toast('Could not exclude this picture'); });
+    }
+
     function menuList() {
         var items = [{
             label: 'Picture source: ' + pictureMenuLabel(),
@@ -1040,6 +1096,7 @@
         }];
         if (sourceNow() === 'photos') {
             items.push(rotateRow());
+            items.push({ label: 'Exclude this picture', run: excludeScreenSaverPicture });
         } else if (Prefs.get().wallpaper.mode === 'live') {
             items.push({
                 label: 'Keep this picture',
@@ -1051,6 +1108,23 @@
                     });
                 }
             });
+            items.push({
+                label: 'Exclude this picture',
+                run: function () {
+                    var w = shownPhoto;
+                    if (!w || !window.LiveWallpaper || !LiveWallpaper.exclude) return;
+                    LiveWallpaper.exclude(w).then(function (ok) {
+                        if (!ok) {
+                            UI.toast('Could not exclude this picture');
+                            return;
+                        }
+                        advancePhoto(true);
+                        UI.toast('Excluded from Live photos');
+                    });
+                }
+            });
+        } else if (Prefs.get().wallpaper.mode === 'photo' || Prefs.get().wallpaper.mode === 'rotate') {
+            items.push({ label: 'Exclude this picture', run: excludeScreenSaverPicture });
         }
         if (window.Music) {
             items.push({
@@ -1665,6 +1739,10 @@
         open: openSaver,
         close: close,
         isOpen: function () { return open; },
+        advanceAfterExclude: function () {
+            if (!open || Prefs.get().wallpaper.mode !== 'live') return false;
+            return advancePhoto(true);
+        },
         // Settings should not leave a countdown that started before the change.
         poke: function () { lastInput = Date.now(); }
     };

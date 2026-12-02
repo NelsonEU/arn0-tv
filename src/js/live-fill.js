@@ -47,7 +47,9 @@
     function takeFromQueue(name, allowReuse) {
         var q = sourceQueue(name);
         // Drop mis-tagged leftovers before serving (legacy cache / Mix bleed).
-        q.buf = q.buf.filter(function (w) { return entryMatchesSource(w, name) && !LiveHistory.isFailed(w); });
+        q.buf = q.buf.filter(function (w) {
+            return entryMatchesSource(w, name) && !LiveHistory.isFailed(w) && !LiveHistory.isExcluded(w);
+        });
         if (!q.buf.length) reseedQueueFromCatalog(name);
         if (!q.buf.length) return null;
         var i;
@@ -92,7 +94,7 @@
         var entries = Object.keys(LiveState.pickCatalog).sort().map(function (k) {
             return LiveState.pickCatalog[k];
         }).filter(function (w) {
-            if (!w || w.source !== name || !w.file) return false;
+            if (!w || LiveHistory.isExcluded(w) || w.source !== name || !w.file) return false;
             if (name === 'wallhaven' && LiveSources.wallhaven &&
                     !LiveSources.wallhaven.wallhavenTopicAllowed(w.whTopic)) return false;
             return true;
@@ -329,7 +331,7 @@
                     var cataloged = 0;
 
                     function absorb(entry, force) {
-                        if (!entry || queueHas(q, entry)) return;
+                        if (!entry || LiveHistory.isExcluded(entry) || queueHas(q, entry)) return;
                         if (!force && isDuplicate(entry)) return;
                         entry.source = name;
                         // Always remember for the picker; Immich pages are large — Load more

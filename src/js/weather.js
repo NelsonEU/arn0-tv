@@ -97,6 +97,15 @@
         return !!coords();
     }
 
+    function headerVisible() {
+        var header = Prefs.get().homeHeader || {};
+        return !header.weather || header.weather.visible !== false;
+    }
+
+    function enabled() {
+        return headerVisible() && prefsWeather().place !== 'off';
+    }
+
     // Seed prefs.weather from config.js when the user has not chosen a place yet.
     function seedFromConfig(target) {
         var c = configDefaults();
@@ -129,9 +138,8 @@
     }
 
     function timeZone() {
-        var p = prefsWeather();
-        if (p.place === 'off') return null;
-        return p.timezone || null;
+        if (!enabled()) return null;
+        return prefsWeather().timezone || null;
     }
 
     function applyDetected(loc) {
@@ -151,13 +159,14 @@
     // IP lookup when place is Automatic and we do not yet have coordinates.
     function ensureAuto() {
         var p = prefsWeather();
-        if (p.place !== 'auto') return;
+        if (!enabled() || p.place !== 'auto') return;
         if (configured()) {
             refresh();
             return;
         }
         DevLog.log('Weather: detecting location…');
         detectLocation(function (err, loc) {
+            if (!enabled()) return;
             if (err || !loc) {
                 DevLog.log('Weather auto-detect failed: ' + (err || 'unknown'));
                 return;
@@ -282,6 +291,8 @@
 
     var reading = null;
     var fetching = false;
+    var pendingRequest = null;
+    var requestGeneration = 0;
     var lastFailure = 0;
     var listeners = [];
 
@@ -302,6 +313,12 @@
     }
 
     function clearReading() {
+        requestGeneration++;
+        if (pendingRequest && pendingRequest.abort) {
+            try { pendingRequest.abort(); } catch (e) { /* ignore */ }
+        }
+        pendingRequest = null;
+        fetching = false;
         reading = null;
         try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
         listeners.forEach(function (fn) { fn(); });
@@ -327,7 +344,7 @@
     }
 
     function current() {
-        if (!configured() || !reading || age() > USABLE_MS) return null;
+        if (!enabled() || !configured() || !reading || age() > USABLE_MS) return null;
         var locale = Prefs.get().appearance.locale;
         var labels = LABELS[locale] || LABELS['en-GB'];
         var name = group(reading.code);
@@ -401,14 +418,18 @@
     }
 
     function refresh(force) {
-        if (!configured() || fetching) return;
+        if (!enabled() || !configured() || fetching) return;
         if (!force && age() < FRESH_MS) return;
         if (!force && Date.now() - lastFailure < RETRY_MS) return;
         fetching = true;
+        var generation = ++requestGeneration;
         var xhr = new XMLHttpRequest();
+        pendingRequest = xhr;
         xhr.open('GET', url(), true);
         xhr.timeout = TIMEOUT_MS;
         xhr.onload = function () {
+            if (generation !== requestGeneration) return;
+            pendingRequest = null;
             var ok = false;
             try {
                 ok = xhr.status >= 200 && xhr.status < 300 && accept(JSON.parse(xhr.responseText));
@@ -422,14 +443,23 @@
                 failed('unusable response (HTTP ' + xhr.status + ')');
             }
         };
-        xhr.onerror = function () { failed('request failed'); };
-        xhr.ontimeout = function () { failed('request timed out'); };
+        xhr.onerror = function () {
+            if (generation !== requestGeneration) return;
+            pendingRequest = null;
+            failed('request failed');
+        };
+        xhr.ontimeout = function () {
+            if (generation !== requestGeneration) return;
+            pendingRequest = null;
+            failed('request timed out');
+        };
         xhr.send();
     }
 
     function applySettings() {
         clearReading();
         lastFailure = 0;
+        if (!headerVisible()) return;
         if (prefsWeather().place === 'off') {
             setTimezone(null);
             return;
@@ -444,6 +474,10 @@
     function start() {
         load();
         var p = prefsWeather();
+        if (!enabled()) {
+            DevLog.log('Weather disabled from Top Home layout or Settings → Weather');
+            return;
+        }
         if (p.place === 'auto') {
             ensureAuto();
             return;
@@ -457,11 +491,15 @@
 
     function summary() {
         var p = prefsWeather();
-        if (p.place === 'off') return 'Off';
-        if (p.place === 'auto' && !configured()) return 'Automatic…';
-        if (!configured()) return 'Off';
-        var where = p.place === 'auto' ? ('Auto · ' + (placeLabel() || 'located')) : placeLabel();
-        return where + ' · ' + (p.unit === 'fahrenheit' ? '°F' : '°C');
+        var status;
+        if (p.place === 'off') status = 'Off';
+        else if (p.place === 'auto' && !configured()) status = 'Automatic…';
+        else if (!configured()) status = 'Off';
+        else {
+            var where = p.place === 'auto' ? ('Auto · ' + (placeLabel() || 'located')) : placeLabel();
+            status = where + ' · ' + (p.unit === 'fahrenheit' ? '°F' : '°C');
+        }
+        return headerVisible() ? status : ('Hidden · ' + status);
     }
 
     // Cached reading available before Home paints; network refresh stays in start().
@@ -490,8 +528,8 @@
             return [{
                 label: 'Weather: fetch now and log the reading',
                 run: function () {
-                    if (!configured()) {
-                        UI.toast('Weather is off — pick a place in Settings');
+                    if (!enabled()) {
+                        UI.toast('Show Weather in Top Home layout to enable it');
                         return;
                     }
                     DevLog.log('Weather: requesting ' + url());

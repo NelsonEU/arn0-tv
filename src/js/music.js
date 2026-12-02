@@ -87,6 +87,11 @@
         return Prefs.get().music;
     }
 
+    function headerVisible() {
+        var header = Prefs.get().homeHeader || {};
+        return !header.music || header.music.visible !== false;
+    }
+
     function isRadio() {
         return prefs().source === 'radio';
     }
@@ -97,11 +102,9 @@
         return isRadio() || !!(window.Subsonic && Subsonic.configured());
     }
 
-    // Actually usable right now: a source is configured AND the user has not turned Music off.
-    // Home's bar and the screensaver's music controls must check this, not ready() alone —
-    // otherwise "Music: Off" only changed the Settings summary text, nothing else.
+    // Home layout visibility is the master switch for playback and the Home/screensaver controls.
     function usable() {
-        return ready() && !!prefs().enabled;
+        return headerVisible() && ready() && !!prefs().enabled;
     }
 
     // Your list: streams the user added. Each one is a station with id 'custom:<id>'.
@@ -624,6 +627,7 @@
 
     // play: start this station now (the station menu's Play). Otherwise it is only selected.
     function setRadio(id, play) {
+        if (play && !headerVisible()) return null;
         stationFailed = '';
         autoSkipLeft = 0;
         var st = findStation(id);
@@ -659,7 +663,7 @@
     }
 
     function playRadioUrl(st, url, announce, gen) {
-        if (!st || !url) return;
+        if (!headerVisible() || !st || !url) return;
         if (gen != null && gen !== radioPlayGen) return;
         lastError = '';
         current = {
@@ -717,7 +721,7 @@
     }
 
     function playStation(st, announce) {
-        if (!st) return;
+        if (!headerVisible() || !st) return;
         var urls = urlsFor(st);
         if (!urls.length) {
             lastError = st.custom ? 'Set a stream URL' : 'No stream URL';
@@ -768,6 +772,7 @@
     }
 
     function nextRadio(auto, user, skips) {
+        if (!headerVisible()) return;
         if (!auto) stationFailed = '';
         if (user) autoSkipLeft = RadioPlan.skipBudget(navItems().length, true);
         var p = prefs();
@@ -826,6 +831,7 @@
     }
 
     function playSong(song, announce) {
+        if (!headerVisible()) return;
         if (current && current !== song) {
             songHistory.push(current);
             if (songHistory.length > HISTORY_SAVE_MAX) songHistory.shift();
@@ -854,7 +860,7 @@
 
     // Advance the Navidrome song queue (Random / Playlist). Not used for Favourites Next.
     function nextTrack(auto) {
-        if (!Subsonic.configured()) return;
+        if (!headerVisible() || !Subsonic.configured()) return;
         var p = prefs();
         if (!p.enabled) {
             p.enabled = true;
@@ -879,7 +885,7 @@
     }
 
     function next(auto, user) {
-        if (!ready()) return;
+        if (!headerVisible() || !ready()) return;
         // Favourites Next walks stations ↔ playlists only while Radio is playing.
         // Inside a playlist/random queue, Next (and track end) advances songs — not the radio list.
         if (prefs().radioNav === 'favourites' && isRadio()) {
@@ -912,6 +918,10 @@
     }
 
     function play() {
+        if (!headerVisible()) {
+            UI.toast('Show Music in Top Home layout first');
+            return;
+        }
         if (!ready()) {
             UI.toast('Pick Radio, or set a Subsonic server');
             return;
@@ -1042,11 +1052,14 @@
         var sep = document.getElementById('home-music-sep');
         var clock = document.querySelector('#home .clock');
         if (!bar) return;
-        var show = usable();
+        var header = Prefs.get().homeHeader || {};
+        var musicHeader = header.music;
+        var show = usable() && (!musicHeader || musicHeader.visible !== false);
         var weatherOn = !!(clock && clock.classList.contains('with-weather'));
         bar.classList.toggle('hidden', !show);
         if (sep) sep.classList.toggle('hidden', !(show && weatherOn));
         if (clock) clock.classList.toggle('with-music', show);
+        if (window.Home && Home.updateHeaderSeparators) Home.updateHeaderSeparators();
         if (!show) return;
 
         var title = document.getElementById('music-now-title');
@@ -1084,8 +1097,8 @@
 
     function setEnabled(on) {
         var p = prefs();
-        p.enabled = !!on;
-        if (!on) {
+        p.enabled = !!on && headerVisible();
+        if (!p.enabled) {
             p.playing = false;
             stopWatch();
             if (audio) audio.pause();
@@ -1102,7 +1115,7 @@
     }
 
     function isPlaying() {
-        return !!(audio && !audio.paused && !audio.ended && current);
+        return headerVisible() && !!(audio && !audio.paused && !audio.ended && current);
     }
 
     // Lab checks for the radio: feeds, Your list, favourites and what Next will play.
@@ -1152,7 +1165,7 @@
             return;
         }
         // Back in the launcher: resume only if the user left music in a playing state.
-        if (prefs().enabled && prefs().playing && current && audio && audio.src) {
+        if (headerVisible() && prefs().enabled && prefs().playing && current && audio && audio.src) {
             resetProgressClock();
             startWatch();
             audio.play().catch(function () { kick(); });
@@ -1165,6 +1178,7 @@
         migrateCustomUrl();
         if (window.SomaFM) SomaFM.refresh();
         applyVolume();
+        if (!headerVisible() && prefs().enabled) setEnabled(false);
         // Resume the station that was playing when the app closed. If the TV refuses audio until a
         // key is pressed, playback stops and shows Play (see the play() error handler).
         if (prefs().playing && prefs().enabled) {
@@ -1206,6 +1220,7 @@
 
     // Plays one entry of the Next list (station, SomaFM channel, or Navidrome playlist).
     function playNavItem(item) {
+        if (!headerVisible()) return;
         if (item.playlist) {
             var pp = prefs();
             pp.enabled = true;

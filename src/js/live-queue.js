@@ -96,7 +96,7 @@
                 : (warm ? SOURCE_MS_WARM : SOURCE_MS);
             DevLog.log('Live wallpaper: plan ' + k + (warm ? ' (warm)' : ''));
             return withTimeout(fetchOne(k, reuse), ms).then(function (entry) {
-                if (!entry || LiveHistory.isFailed(entry)) return attempt();
+                if (!entry || LiveHistory.isFailed(entry) || LiveHistory.isExcluded(entry)) return attempt();
                 if (k !== 'photos' && isDuplicate(entry)) {
                     entry.source = k;
                     sourceQueue(k).buf.push(entry);
@@ -178,6 +178,7 @@
     // Paint now with search metadata; polish place/title in the background and notify
     // so the screen saver can refresh the caption without delaying the photo swap.
     function showEntry(entry) {
+        if (!entry || LiveHistory.isExcluded(entry)) return Promise.resolve(null);
         remember(entry);
         Promise.resolve(entry)
             .then(polishImmich)
@@ -196,7 +197,7 @@
         // Solo focus: only that source (never blank-tagged Mix leftovers).
         while (LiveState.stream.plan.length) {
             var ready = LiveState.stream.plan.shift();
-            if (LiveHistory.isFailed(ready)) continue;
+            if (LiveHistory.isFailed(ready) || LiveHistory.isExcluded(ready)) continue;
             if (want === 'mix' || (ready && ready.source === want)) {
                 // Slot freed — unique pool may have room again.
                 LiveState.planUniqueExhausted = false;
@@ -249,7 +250,7 @@
                 if (!saved || !Array.isArray(saved.buf)) return;
                 var beforeQ = saved.buf.length;
                 sourceQueue(name).buf = saved.buf.map(normalize).filter(function (w) {
-                    if (!entryMatchesSource(w, name)) return false;
+                    if (!entryMatchesSource(w, name) || LiveHistory.isExcluded(w)) return false;
                     // Drop Wallhaven rows from stale category/topic searches after a settings change.
                     if (name === 'wallhaven') {
                         if (w.whCat && !wallhavenCategoryAllowed(w.whCat)) return false;
@@ -408,8 +409,10 @@
 
     function upcoming() {
         var p = provider();
-        if (p === 'mix') return LiveState.stream.plan.slice();
-        return LiveState.stream.plan.filter(function (w) { return w && w.source === p; });
+        if (p === 'mix') return LiveState.stream.plan.filter(function (w) { return !LiveHistory.isExcluded(w); });
+        return LiveState.stream.plan.filter(function (w) {
+            return w && !LiveHistory.isExcluded(w) && w.source === p;
+        });
     }
 
     function planCount() {
