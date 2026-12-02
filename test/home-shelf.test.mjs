@@ -17,7 +17,13 @@ test('clock layout and wallpaper dimming have readable defaults', function () {
     var prefs = ctx.Prefs.get();
     assert.equal(prefs.appearance.clockSize, 'normal');
     assert.equal(prefs.appearance.clockPosition, 'center');
+    assert.deepEqual(JSON.parse(JSON.stringify(prefs.homeHeader)), {
+        clock: { position: 2, visible: true },
+        weather: { position: 1, visible: true },
+        music: { position: 3, visible: true }
+    });
     assert.equal(prefs.wallpaper.dim, 0);
+    assert.deepEqual(JSON.parse(JSON.stringify(prefs.wallpaper.excludedLive)), []);
 });
 
 test('all new appearance and Home visibility preferences survive a reload', function () {
@@ -39,9 +45,48 @@ test('all new appearance and Home visibility preferences survive a reload', func
     assert.equal(prefs.appearance.showClock, false);
     assert.equal(prefs.appearance.clockSize, 'large');
     assert.equal(prefs.appearance.clockPosition, 'right');
+    assert.equal(prefs.homeHeader.clock.position, 3);
+    assert.equal(prefs.homeHeader.clock.visible, false);
+    assert.equal(prefs.homeHeader.weather.position, 1);
+    assert.equal(prefs.homeHeader.music.position, 2);
     assert.equal(prefs.appearance.homePlate, false);
     assert.equal(prefs.appsVisible, false);
     assert.equal(prefs.shelfLabelsVisible, false);
+});
+
+test('Top Home positions and visibility load independently of appearance settings', function () {
+    var ctx = createLauncherSandbox({
+        prefs: {
+            homeHeader: {
+                clock: { position: 1, visible: false },
+                weather: { position: 3, visible: true },
+                music: { position: 2, visible: false }
+            }
+        }
+    });
+    assert.deepEqual(JSON.parse(JSON.stringify(ctx.Prefs.get().homeHeader)), {
+        clock: { position: 1, visible: false },
+        weather: { position: 3, visible: true },
+        music: { position: 2, visible: false }
+    });
+});
+
+test('excluded Live photos persist as small metadata records', function () {
+    var ctx = createLauncherSandbox({
+        prefs: {
+            wallpaper: {
+                excludedLive: [
+                    { key: 'bing:2026-12-01', file: 'https://images.example/a.jpg', title: 'Winter sky', source: 'bing' },
+                    null,
+                    { key: 'nasa:invalid', file: 7 }
+                ]
+            }
+        }
+    });
+    assert.deepEqual(JSON.parse(JSON.stringify(ctx.Prefs.get().wallpaper.excludedLive)), [
+        { key: 'bing:2026-12-01', file: 'https://images.example/a.jpg', title: 'Winter sky', source: 'bing' },
+        { key: 'nasa:invalid', file: '7', title: '', source: '' }
+    ]);
 });
 
 test('existing console preferences survive the new shelf settings', function () {

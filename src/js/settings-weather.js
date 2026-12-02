@@ -40,7 +40,6 @@
         var placeBlock = el('div', 'setting-block');
         placeBlock.appendChild(el('h2', '', 'Place'));
         var placeChips = el('div', 'chips wrap');
-        placeChips.appendChild(chip('Off', p.place === 'off', { kind: 'place', value: 'off' }));
         placeChips.appendChild(chip(
             auto && label ? ('Auto · ' + label) : 'Automatic',
             auto,
@@ -53,9 +52,10 @@
         placeBlock.appendChild(placeChips);
         var tz = Weather.timeZone && Weather.timeZone();
         placeBlock.appendChild(note(
-            tz
+            (tz
                 ? ('Home and screen-saver clock follow this place (' + tz + ').')
-                : 'Home and screen-saver clock follow this place when set; Off uses the TV clock.'
+                : 'Home and screen-saver clock follow this place when its time zone is available.') +
+            ' Hiding Weather in Top Home layout disables its forecasts.'
         ));
         body.appendChild(placeBlock);
 
@@ -162,11 +162,6 @@
                 label: p.place === 'auto' && label ? ('Automatic · ' + label) : 'Automatic',
                 checked: p.place === 'auto',
                 run: function () { activateWeather({ kind: 'place', value: 'auto' }); }
-            },
-            {
-                label: 'Off',
-                checked: p.place === 'off',
-                run: function () { activateWeather({ kind: 'place', value: 'off' }); }
             },
             {
                 label: 'Enter city…',

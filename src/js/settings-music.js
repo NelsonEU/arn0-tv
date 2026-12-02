@@ -154,7 +154,7 @@
         controlChips.appendChild(iconChip(ICON.pause, !playing && !!Music.current(), { kind: 'pause' }, 'Pause'));
         controlChips.appendChild(iconChip(ICON.next, false, { kind: 'next' }, 'Next'));
         controlsBlock.appendChild(controlChips);
-        controlsBlock.appendChild(note('Same transport as the Home music bar.'));
+        controlsBlock.appendChild(note('Same transport as the Home music bar, when Music is shown in Top Home layout.'));
         body.appendChild(controlsBlock);
 
         var volumeBlock = el('div', 'setting-block');
@@ -197,15 +197,6 @@
         var panel = panelFor(p);
         sourcePanel = panel;
         lastLayoutSig = layoutSig(p, c);
-
-        var onBlock = el('div', 'setting-block');
-        onBlock.appendChild(el('h2', '', 'Music'));
-        var onChips = el('div', 'chips');
-        onChips.appendChild(chip('On', p.enabled, { kind: 'enabled', value: true }));
-        onChips.appendChild(chip('Off', !p.enabled, { kind: 'enabled', value: false }));
-        onBlock.appendChild(onChips);
-        onBlock.appendChild(note('Shows the music bar on Home and the screen saver.'));
-        body.appendChild(onBlock);
 
         var srcBlock = el('div', 'setting-block');
         srcBlock.appendChild(el('h2', '', 'Source'));
@@ -316,9 +307,6 @@
             Music.setRadioNav(item.value);
             var picked = Music.radioNavOptions().filter(function (o) { return o.nav === item.value; })[0];
             UI.toast('Next: ' + (picked ? picked.label : item.value));
-        } else if (item.kind === 'enabled') {
-            Music.setEnabled(item.value);
-            if (!item.value) Music.pause();
         } else if (item.kind === 'volume') {
             Music.setVolume(item.value);
         } else if (item.kind === 'play') {

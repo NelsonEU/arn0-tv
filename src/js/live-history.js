@@ -18,8 +18,64 @@
     function setLiveKey() { return LiveRoster.setLiveKey.apply(null, arguments); }
     function trackUnsplash() { return LiveSources.unsplash.trackUnsplash.apply(null, arguments); }
 
+    function excludedEntries() {
+        var list = Prefs.get().wallpaper.excludedLive;
+        return Array.isArray(list) ? list : [];
+    }
+
+    function samePhoto(a, b) {
+        return !!(a && b && ((a.key && b.key && a.key === b.key) ||
+            (a.file && b.file && a.file === b.file)));
+    }
+
+    function isExcluded(entry) {
+        return !!entry && excludedEntries().some(function (excluded) {
+            return samePhoto(excluded, entry);
+        });
+    }
+
+    function exclude(entry) {
+        if (!entry || (!entry.key && !entry.file) || isExcluded(entry)) return false;
+        var p = Prefs.get().wallpaper;
+        var list = excludedEntries().slice();
+        list.push({
+            key: entry.key ? String(entry.key) : '',
+            file: entry.file ? String(entry.file) : '',
+            title: entry.title ? String(entry.title) : '',
+            source: entry.source ? String(entry.source) : ''
+        });
+        p.excludedLive = list.slice(-500);
+        Prefs.save();
+
+        LiveState.seen = LiveState.seen.filter(function (seen) { return !samePhoto(seen, entry); });
+        LiveState.items = LiveState.items.filter(function (item) { return !samePhoto(item, entry); });
+        Object.keys(LiveState.pickCatalog).forEach(function (key) {
+            if (samePhoto(LiveState.pickCatalog[key], entry)) delete LiveState.pickCatalog[key];
+        });
+        if (LiveState.stream) {
+            LiveState.stream.plan = LiveState.stream.plan.filter(function (item) { return !samePhoto(item, entry); });
+            Object.keys(LiveState.stream.queues || {}).forEach(function (name) {
+                var q = LiveState.stream.queues[name];
+                if (q && Array.isArray(q.buf)) {
+                    q.buf = q.buf.filter(function (item) { return !samePhoto(item, entry); });
+                }
+            });
+        }
+        return true;
+    }
+
+    function restoreExcluded(entry) {
+        if (!entry || !isExcluded(entry)) return false;
+        var p = Prefs.get().wallpaper;
+        p.excludedLive = excludedEntries().filter(function (excluded) {
+            return !samePhoto(excluded, entry);
+        });
+        Prefs.save();
+        return true;
+    }
+
     function markSeen(entry) {
-        if (!entry || !entry.key) return;
+        if (!entry || !entry.key || isExcluded(entry)) return;
         LiveState.seen = LiveState.seen.filter(function (e) {
             return e.key !== entry.key && (!entry.file || e.file !== entry.file);
         });
@@ -75,6 +131,7 @@
     }
 
     function remember(entry) {
+        if (!entry || isExcluded(entry)) return null;
         LiveState.items = LiveState.items.filter(function (w) { return w.key !== entry.key; });
         LiveState.items.push(entry);
         if (LiveState.items.length > HISTORY_MAX) LiveState.items = LiveState.items.slice(LiveState.items.length - HISTORY_MAX);
@@ -127,6 +184,10 @@
     // Drop Mix orphans / mis-tagged cache rows (e.g. Bing URL saved as Immich).
     window.LiveHistory = {
         markFailed: markFailed,
+        excludedEntries: excludedEntries,
+        isExcluded: isExcluded,
+        exclude: exclude,
+        restoreExcluded: restoreExcluded,
         isFailed: isFailed,
         markSeen: markSeen,
         forgetSeenEntries: forgetSeenEntries,

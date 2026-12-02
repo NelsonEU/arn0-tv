@@ -168,6 +168,21 @@
         });
     }
 
+    function excludeLivePhoto(entry) {
+        if (!window.LiveWallpaper || !LiveWallpaper.exclude) return;
+        UI.busy(LiveWallpaper.exclude(entry)).then(function (ok) {
+            if (!ok) {
+                UI.toast('Could not exclude photo');
+                return;
+            }
+            bgState.keepLivePicker = true;
+            UI.toast('Excluded from Live photos');
+            afterPinChange();
+        }, function () {
+            UI.toast('Could not exclude photo');
+        });
+    }
+
     function saveLivePermanent(entry) {
         UI.busy(Wallpaper.pinLive(entry)).then(function (ok) {
             bgState.keepLivePicker = true;
@@ -198,6 +213,11 @@
                     run: function () { usePhotoKey(entry.key); }
                 },
                 {
+                    label: 'Exclude from Live',
+                    kind: 'danger',
+                    run: function () { excludeLivePhoto(entry); }
+                },
+                {
                     label: 'Remove save',
                     kind: 'danger',
                     run: function () {
@@ -219,6 +239,11 @@
                 label: 'Save permanently',
                 kind: 'action',
                 run: function () { saveLivePermanent(entry); }
+            },
+            {
+                label: 'Exclude from Live',
+                kind: 'danger',
+                run: function () { excludeLivePhoto(entry); }
             },
             { label: 'Cancel', kind: 'action' }
         ]);

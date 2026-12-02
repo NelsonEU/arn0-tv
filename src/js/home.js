@@ -2263,12 +2263,18 @@
         var sep = $('home-music-sep');
         if (!el) return;
         var w = window.Weather && Weather.current();
-        el.classList.toggle('hidden', !w);
-        if (clock) clock.classList.toggle('with-weather', !!w);
+        var header = Prefs.get().homeHeader || {};
+        var weatherVisible = !header.weather || header.weather.visible !== false;
+        var showWeather = !!w && weatherVisible;
+        el.classList.toggle('hidden', !showWeather);
+        if (clock) clock.classList.toggle('with-weather', showWeather);
         if (sep) {
             sep.classList.toggle('hidden', !(w && clock && clock.classList.contains('with-music')));
         }
-        if (!w) return;
+        if (!w) {
+            updateHeaderSeparators();
+            return;
+        }
         $('home-wx-icon').innerHTML = w.icon;
         $('home-wx-temp').textContent = w.temp;
         $('home-wx-range').textContent = w.range;
@@ -2289,6 +2295,28 @@
             week.appendChild(day);
         });
         fitWeekTemps();
+        updateHeaderSeparators();
+    }
+
+    function updateHeaderSeparators() {
+        var home = $('home');
+        var nodes = [
+            home && home.querySelector('.clock-main'),
+            $('home-weather'),
+            $('music-bar')
+        ].filter(function (node) { return !!node; });
+        nodes.forEach(function (node) { node.classList.remove('header-separator'); });
+        var visible = nodes.filter(function (node) {
+            if (node.classList.contains('hidden')) return false;
+            if (node.classList.contains('clock-main')) return !home.classList.contains('clock-hidden');
+            var clock = home.querySelector('.clock');
+            if (node === $('home-weather')) return clock.classList.contains('with-weather');
+            return clock.classList.contains('with-music');
+        });
+        visible.sort(function (a, b) {
+            return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0);
+        });
+        visible.slice(1).forEach(function (node) { node.classList.add('header-separator'); });
     }
 
     // Shrinks a day's max/min text just enough to fit its column (Fahrenheit's 3-digit highs —
@@ -2749,6 +2777,8 @@
         render: renderHome,
         renderLab: renderLab,
         updateClock: updateClock,
+        updateWeather: updateWeather,
+        updateHeaderSeparators: updateHeaderSeparators,
         updateSystemStats: updateSystemStats,
         reloadApps: loadApps,
         miniTile: miniTile,

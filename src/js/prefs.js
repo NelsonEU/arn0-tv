@@ -44,6 +44,8 @@
                 tempPhoto: null,        // { key, title, file, thumb, … } | null
                 // Shipped stills the user hid from Photo / Rotate (files stay in the app).
                 hiddenBundled: [],
+                // Live photos the user excluded from future rotations.
+                excludedLive: [],
                 interval: wallSeed.interval || '15m',        // preset key, 'open', or custom:<milliseconds>
                 random: wallSeed.random != null ? !!wallSeed.random : true, // Shuffle: Mix provider order / Rotate photos
                 // How many remote entries to buffer per source / in the upcoming plan.
@@ -95,12 +97,17 @@
                 playlistShuffle: musicSeed.playlistShuffle != null ? !!musicSeed.playlistShuffle : true,
                 playlistRepeat: musicSeed.playlistRepeat != null ? !!musicSeed.playlistRepeat : true
             },
+            homeHeader: {
+                clock: { position: 2, visible: true },
+                weather: { position: 1, visible: true },
+                music: { position: 3, visible: true }
+            },
             appearance: {
                 clock: '24h',           // '24h' | '12h' (default 24-hour)
-                showClock: true,        // Home and screen saver clock visibility
+                showClock: true,        // Legacy visibility preference copied into homeHeader on migration
                 showDate: true,
                 clockSize: 'normal',    // Home clock: 'small' | 'normal' | 'large'
-                clockPosition: 'center', // Home clock alignment: 'left' | 'center' | 'right'
+                clockPosition: 'center', // Legacy Home layout seed; migrated into homeHeader
                 homePlate: true,        // Soft transparent plate behind the Home header and Settings gear
                 locale: cfg.locale || 'en-GB',
                 font: 'manrope',        // see Appearance.FONTS
@@ -168,6 +175,43 @@
                 merge(prefs.weather, saved.weather);
                 merge(prefs.music, saved.music);
                 merge(prefs.appearance, saved.appearance);
+                // Migrate the old single clock alignment into three independently positioned slots.
+                var oldOrder = prefs.appearance.clockPosition === 'left'
+                    ? { clock: 1, weather: 2, music: 3 }
+                    : (prefs.appearance.clockPosition === 'right'
+                        ? { weather: 1, music: 2, clock: 3 }
+                        : { weather: 1, clock: 2, music: 3 });
+                var header = saved.homeHeader;
+                if (!header || typeof header !== 'object') {
+                    prefs.homeHeader = {
+                        clock: { position: oldOrder.clock, visible: prefs.appearance.showClock !== false },
+                        weather: { position: oldOrder.weather, visible: true },
+                        music: { position: oldOrder.music, visible: true }
+                    };
+                } else {
+                    var validHeader = true;
+                    var seenPositions = {};
+                    ['clock', 'weather', 'music'].forEach(function (name) {
+                        var item = header[name] || {};
+                        var position = Number(item.position);
+                        if (position < 1 || position > 3 || Math.floor(position) !== position || seenPositions[position]) {
+                            validHeader = false;
+                            return;
+                        }
+                        seenPositions[position] = true;
+                        prefs.homeHeader[name] = {
+                            position: position,
+                            visible: item.visible !== false
+                        };
+                    });
+                    if (!validHeader) {
+                        prefs.homeHeader = {
+                            clock: { position: 2, visible: true },
+                            weather: { position: 1, visible: true },
+                            music: { position: 3, visible: true }
+                        };
+                    }
+                }
                 // Batch 1+2 briefly split Motion × Focus; fold into one curated focus preset.
                 if (saved.appearance) {
                     var m = saved.appearance.motion;
@@ -223,6 +267,20 @@
         }
         if (!Array.isArray(prefs.wallpaper.hiddenBundled)) {
             prefs.wallpaper.hiddenBundled = [];
+        }
+        if (!Array.isArray(prefs.wallpaper.excludedLive)) {
+            prefs.wallpaper.excludedLive = [];
+        } else {
+            prefs.wallpaper.excludedLive = prefs.wallpaper.excludedLive.filter(function (entry) {
+                return entry && (entry.key || entry.file);
+            }).map(function (entry) {
+                return {
+                    key: entry.key ? String(entry.key) : '',
+                    file: entry.file ? String(entry.file) : '',
+                    title: entry.title ? String(entry.title) : '',
+                    source: entry.source ? String(entry.source) : ''
+                };
+            }).slice(-500);
         }
         if (prefs.wallpaper.tempPhoto && !prefs.wallpaper.tempPhoto.key) {
             prefs.wallpaper.tempPhoto = null;

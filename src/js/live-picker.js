@@ -22,7 +22,7 @@
         var n = 0;
         Object.keys(LiveState.pickCatalog).forEach(function (k) {
             var entry = LiveState.pickCatalog[k];
-            if (entry.source !== name) return;
+            if (!entry || LiveHistory.isExcluded(entry) || entry.source !== name) return;
             if (name === 'wallhaven' && !wallhavenCurrent(entry)) return;
             n++;
         });
@@ -63,7 +63,7 @@
 
     // Catalog only — do not decode thumbs here (boot / queue fill). Settings warm calls preloadPickThumbs.
     function rememberPick(entry, source) {
-        if (!entry || !entry.key) return;
+        if (!entry || !entry.key || LiveHistory.isExcluded(entry)) return;
         var n = normalize(entry);
         if (source) n.source = source;
         else if (entry.source) n.source = entry.source;
@@ -97,7 +97,7 @@
     function list() {
         var p = provider();
         return LiveState.items.filter(function (w) {
-            if (!w || (p !== 'mix' && w.source !== p)) return false;
+            if (!w || LiveHistory.isExcluded(w) || (p !== 'mix' && w.source !== p)) return false;
             return wallhavenCurrent(w);
         });
     }
@@ -105,7 +105,7 @@
     function find(key) {
         if (!key) return null;
         return LiveState.items.find(function (w) {
-            return w.key === key && wallhavenCurrent(w);
+            return w.key === key && !LiveHistory.isExcluded(w) && wallhavenCurrent(w);
         }) || null;
     }
 
@@ -119,7 +119,7 @@
         var out = [];
         Object.keys(LiveState.pickCatalog).forEach(function (k) {
             var w = LiveState.pickCatalog[k];
-            if (!w || !w.file || w.source !== p || !wallhavenCurrent(w)) return;
+            if (!w || !w.file || LiveHistory.isExcluded(w) || w.source !== p || !wallhavenCurrent(w)) return;
             out.push(w);
         });
         out = out.slice(0, cap);

@@ -93,7 +93,14 @@
             if (e.kind === 'danger') cls += ' setting-row-action setting-row-danger';
             var li = el('li', cls);
             if (e.mini) li.appendChild(e.mini);
-            li.appendChild(el('span', 'setting-label', e.label));
+            if (e.description) {
+                var copy = el('span', 'setting-copy');
+                copy.appendChild(el('span', 'setting-label', e.label));
+                copy.appendChild(el('span', 'setting-description', e.description));
+                li.appendChild(copy);
+            } else {
+                li.appendChild(el('span', 'setting-label', e.label));
+            }
             if (e.value) li.appendChild(el('span', 'setting-value', e.value));
             if (e.kind !== 'action' && e.kind !== 'danger') {
                 li.appendChild(el('span', 'setting-chevron', '\u203A'));

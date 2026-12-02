@@ -245,6 +245,34 @@
         }
     });
 
+    function excludePhoto(entry) {
+        if (!entry) return Promise.resolve(false);
+        var p = Prefs.get().wallpaper;
+        var current = p.mode === 'live' && LiveState.items.some(function (item) {
+            return item && item.key === p.liveKey &&
+                ((entry.key && item.key === entry.key) || (entry.file && item.file === entry.file));
+        });
+        if (!LiveHistory.exclude(entry)) return Promise.resolve(false);
+        saveCache(provider(), true);
+        notify();
+        if (current && window.Wallpaper && !(window.Screensaver && Screensaver.isOpen())) {
+            Wallpaper.apply();
+            Wallpaper.next();
+        } else {
+            rebuildPlan();
+        }
+        return Promise.resolve(true);
+    }
+
+    function restoreExcludedPhoto(entry) {
+        if (!LiveHistory.restoreExcluded(entry)) return Promise.resolve(false);
+        rebuildPlan();
+        saveCache(provider(), true);
+        if (provider() !== 'mix') warmForPicker();
+        notify();
+        return Promise.resolve(true);
+    }
+
     // Lab checks for photos: the addresses that would not load, and clearing them to try again.
     function photoActions() {
         return [
@@ -303,9 +331,12 @@
         providerLabel: function () { return providerMeta().label; },
         takeNext: takeNext,
         showPick: function (entry) {
-            if (!entry || !entry.key || !entry.file) return null;
+            if (!entry || !entry.key || !entry.file || LiveHistory.isExcluded(entry)) return null;
             return showEntry(normalize(entry));
         },
+        exclude: excludePhoto,
+        restoreExcluded: restoreExcludedPhoto,
+        excludedEntries: LiveHistory.excludedEntries,
         upcoming: upcoming,
         planCount: planCount,
         mixSources: mixSourceLabels,

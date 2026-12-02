@@ -52,12 +52,13 @@
             }
             var beforeItems = raw.items.length;
             LiveState.items = raw.items.slice(-HISTORY_MAX).map(normalize).filter(function (w) {
+                if (LiveHistory.isExcluded(w)) return false;
                 if (LiveState.cachedProvider === 'mix') return !!w.source;
                 return entryMatchesSource(w, LiveState.cachedProvider);
             });
             if (LiveState.items.length !== Math.min(beforeItems, HISTORY_MAX)) LiveState.cacheNeedsRewrite = true;
             LiveState.seen = (Array.isArray(raw.seen) ? raw.seen : []).filter(function (e) {
-                return e && e.key;
+                return e && e.key && !LiveHistory.isExcluded(e);
             }).slice(-SEEN_MAX).map(function (e) {
                 return { key: String(e.key), file: e.file ? String(e.file) : '' };
             });
@@ -140,7 +141,7 @@
             if (Array.isArray(raw.picks)) {
                 raw.picks.forEach(function (w) {
                     if (!w || !w.key || !w.file || !w.source) return;
-                    if (!entryMatchesSource(w, w.source) ||
+                    if (LiveHistory.isExcluded(w) || !entryMatchesSource(w, w.source) ||
                             (w.source === 'wallhaven' && !LiveSources.wallhaven.wallhavenTopicAllowed(w.whTopic))) {
                         LiveState.cacheNeedsRewrite = true;
                         return;

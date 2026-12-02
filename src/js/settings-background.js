@@ -440,6 +440,37 @@
         photosBlock.classList.toggle('hidden', !showLiveThumbs && !showPhotoThumbs);
     }
 
+    function renderExcludedLive() {
+        var entries = (window.LiveWallpaper && LiveWallpaper.excludedEntries &&
+            LiveWallpaper.excludedEntries()) || [];
+        var thumbs = $('excluded-live-thumbs');
+        var note = $('excluded-photos-note');
+        if (!thumbs) return;
+        thumbs.innerHTML = '';
+        if (note) note.textContent = entries.length
+            ? 'Select a thumbnail to restore it to Live rotation.'
+            : 'No excluded Live photos.';
+        entries.slice().reverse().forEach(function (entry) {
+            if (!entry || !entry.key || !entry.file) return;
+            thumbs.appendChild(makeThumb(entry, 'excludedLiveItem', false));
+        });
+    }
+
+    function activateExcludedLive(item) {
+        if (!item || item.kind !== 'excludedLiveItem') return;
+        var body = $('excluded-photos-body');
+        UI.busy(LiveWallpaper.restoreExcluded(item.entry)).then(function (ok) {
+            if (!ok) {
+                UI.toast('Could not restore photo');
+                return;
+            }
+            UI.toast('Photo restored to Live');
+            SettingsCore.withFocusRestore(body, renderExcludedLive);
+            renderBackground();
+            if (SettingsCore.renderHub) SettingsCore.renderHub();
+        }, function () { UI.toast('Could not restore photo'); });
+    }
+
     function refreshWallhavenSelection() {
         var p = Prefs.get().wallpaper;
         p.liveKey = '';
@@ -766,6 +797,8 @@
         render: renderBackground,
         redraw: redrawBackground,
         activate: activateBackground,
+        renderExcludedLive: renderExcludedLive,
+        activateExcludedLive: activateExcludedLive,
         warm: warmBgPicker,
         onLiveChange: onLiveChange,
         pinStorageLabel: pinStorageLabel,

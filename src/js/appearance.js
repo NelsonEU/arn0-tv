@@ -271,15 +271,23 @@
         home.classList.toggle('names-focused', p.names === 'focused');
         home.classList.toggle('names-never', p.names === 'never');
         home.classList.toggle('no-date', !p.showDate);
-        home.classList.toggle('clock-hidden', p.showClock === false);
+        var header = Prefs.get().homeHeader || {};
+        var clockHeader = header.clock || { position: 2, visible: true };
+        home.classList.toggle('clock-hidden', clockHeader.visible === false);
         home.classList.toggle('clock-small', p.clockSize === 'small');
         home.classList.toggle('clock-large', p.clockSize === 'large');
-        home.classList.toggle('clock-left', p.clockPosition === 'left');
-        home.classList.toggle('clock-center', p.clockPosition !== 'left' && p.clockPosition !== 'right');
-        home.classList.toggle('clock-right', p.clockPosition === 'right');
+        var headerNodes = {
+            clock: home.querySelector('.clock-main'),
+            weather: home.querySelector('.home-weather'),
+            music: home.querySelector('.music-bar')
+        };
+        Object.keys(headerNodes).forEach(function (name) {
+            var item = header[name] || {};
+            if (headerNodes[name]) headerNodes[name].style.order = String(item.position || 1);
+        });
         home.classList.toggle('header-plate-off', p.homePlate === false);
         var screensaver = document.getElementById('screensaver');
-        if (screensaver) screensaver.classList.toggle('clock-hidden', p.showClock === false);
+        if (screensaver) screensaver.classList.toggle('clock-hidden', clockHeader.visible === false);
         var root = document.documentElement;
         var focus = resolveFocus(p);
         root.classList.remove('motion-full', 'motion-reduced', 'motion-off', 'focus-off');
