@@ -1067,7 +1067,7 @@ html.tiles-compact .quick-home-badge {
 
 .input {
     flex: none;
-    width: 536px;
+    width: calc((1680px - 4 * 36px) / 5);
     margin-right: 36px;
 }
 
