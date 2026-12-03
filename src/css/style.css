@@ -1457,7 +1457,7 @@ html.tiles-compact .quick-home-badge {
     row-gap: 28px;
 }
 
-/* Consoles: two compact app slots wide (248 + 28 + 248) so the shelves line up. */
+/* Consoles: one compact app slot wide (248 + 28) so the shelves line up. */
 .tiles-compact .input {
     width: 248px;
     margin-right: 28px;
