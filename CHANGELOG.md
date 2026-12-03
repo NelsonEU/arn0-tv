@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.9.6
+
+### Home
+- Console tiles now match app tile sizing: five across in the standard layout and six across in Compact mode
+
+### Music
+- Music control icons stay in place while track titles and artist names scroll
+- Highlighted controls keep the marquee moving; text that already finished restarts from the beginning
+
 ## 0.9.5
 
 ### Home
