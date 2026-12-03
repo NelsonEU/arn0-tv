@@ -1035,10 +1035,23 @@
         });
     }
 
-    // Focus extends the current marquee instead of rebuilding it, preserving its scroll position.
+    // Focus keeps an in-flight marquee running (no rebuild, so its position is kept); text that
+    // already finished and froze is restarted from the beginning.
     function showFull() {
         var bar = document.getElementById('music-bar');
-        if (bar) bar.classList.add('marquee-hold');
+        if (!bar) return;
+        bar.classList.add('marquee-hold');
+        if (!current) return;
+        var lines = [
+            [document.getElementById('music-now-title'), current.title],
+            [document.getElementById('music-now-artist'), current.artist || current.album || '']
+        ];
+        lines.forEach(function (line) {
+            var el = line[0];
+            if (el && line[1] && !el.classList.contains('scroll')) {
+                fillMarquee(el, line[1], true, { force: true });
+            }
+        });
     }
 
     // Leaving the controls restores the normal pass limit without recreating the text tracks.

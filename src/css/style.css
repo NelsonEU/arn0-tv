@@ -1243,11 +1243,11 @@ html.tiles-compact .quick-home-badge {
 }
 
 .music-meta {
+    flex: 0 0 300px;
+    width: 300px;
     min-width: 0;
-    /* Grow with the track text, then shrink to the available room beside the controls.
-       .music-bar centers the controls + metadata as one group, so short lines don't leave a gap. */
-    flex: 0 1 auto;
-    max-width: 360px;
+    box-sizing: border-box;
+    /* Keep the controls in place as track titles change or marquee. */
     text-align: left;
 }
 
