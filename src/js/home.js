@@ -1752,14 +1752,22 @@
 
     var GEAR_IDLE_MS = 3000;
     var gearIdleTimer = null;
+    var idleFocusEl = null;
 
     function resetGearIdleTimer() {
         var home = $('home');
         if (!home) return;
+        if (idleFocusEl) idleFocusEl.classList.remove('idle-focus-hidden');
+        idleFocusEl = null;
         home.classList.remove('gear-idle-hidden');
         clearTimeout(gearIdleTimer);
         gearIdleTimer = setTimeout(function () {
             if (!UI.isVisible('home') || rearrange.active) return;
+            var focused = home.querySelector('.focused');
+            if (focused) {
+                focused.classList.add('idle-focus-hidden');
+                idleFocusEl = focused;
+            }
             var gear = $('gear');
             if (gear && !gear.classList.contains('focused')) {
                 home.classList.add('gear-idle-hidden');

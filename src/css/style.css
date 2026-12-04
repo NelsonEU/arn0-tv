@@ -1309,13 +1309,38 @@ html.tiles-compact .quick-home-badge {
     pointer-events: none;
 }
 
-#home.gear-idle-hidden .quick-all .quick-tile {
+#home .app.idle-focus-hidden .tile,
+#home .input.idle-focus-hidden .tile,
+#home .quick-item.idle-focus-hidden .quick-tile {
     transform: none;
+}
+
+#home .app.idle-focus-hidden .tile,
+#home .input.idle-focus-hidden .tile {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+#home .quick-item.idle-focus-hidden .quick-tile {
     box-shadow: none;
 }
 
-#home.gear-idle-hidden .quick-all .label {
+#home .app.idle-focus-hidden .label,
+#home .quick-item.idle-focus-hidden .label {
     color: var(--faint);
+}
+
+#home .music-btn.idle-focus-hidden {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--fg);
+    box-shadow: none;
+    transform: none;
+}
+
+#home .gear.idle-focus-hidden {
+    background: var(--home-plate);
+    color: rgba(243, 244, 246, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    transform: none;
 }
 
 .tiles-compact .gear {
