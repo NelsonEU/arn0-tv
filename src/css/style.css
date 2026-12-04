@@ -336,7 +336,7 @@ html.tiles-compact #home.music-only-header .clock {
     gap: 14px;
 }
 
-#home.music-right-header .music-bar {
+#home.music-right-header:not(.music-only-header) .music-bar {
     justify-content: flex-end;
     padding-right: 0;
 }
@@ -400,10 +400,15 @@ html.tiles-compact #home.music-only-header .clock {
 }
 
 #home.music-only-header .home-system {
+    right: calc(100% - var(--edge) - 1680px);
     width: var(--solo-row-width);
     box-sizing: border-box;
     padding: 0 0 0 24px;
     justify-content: flex-start;
+}
+
+html.tiles-compact #home.music-only-header .home-system {
+    right: calc(100% - var(--edge) - 1628px);
 }
 
 .home-system.hidden {
