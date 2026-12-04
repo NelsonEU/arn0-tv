@@ -337,8 +337,16 @@ html.tiles-compact #home.music-only-header .clock {
 }
 
 #home.music-right-header:not(.music-only-header) .music-bar {
-    justify-content: flex-end;
-    padding-right: 0;
+    justify-content: flex-start;
+}
+
+#home.music-right-header:not(.music-only-header) .home-system {
+    left: calc(var(--edge) + 1144px + 24px);
+    right: auto;
+}
+
+html.tiles-compact #home.music-right-header:not(.music-only-header) .home-system {
+    left: calc(var(--edge) + 1104px + 24px);
 }
 
 #home.music-only-header .music-bar {
