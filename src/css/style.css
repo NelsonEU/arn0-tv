@@ -987,6 +987,7 @@ html.tiles-compact #home.home-apps-multi .input .port {
     height: 174px;
     border-radius: 18px;
     overflow: hidden;
+    transition: transform 220ms ease, box-shadow 220ms ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1306,6 +1307,15 @@ html.tiles-compact .quick-home-badge {
 #home.gear-idle-hidden .gear:not(.focused) {
     opacity: 0;
     pointer-events: none;
+}
+
+#home.gear-idle-hidden .quick-all.focused:not(.moving) .quick-tile {
+    transform: none;
+    box-shadow: none;
+}
+
+#home.gear-idle-hidden .quick-all.focused:not(.moving) .label {
+    color: var(--faint);
 }
 
 .tiles-compact .gear {
