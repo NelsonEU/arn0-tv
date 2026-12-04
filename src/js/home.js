@@ -2487,7 +2487,7 @@
         visible.slice(1).forEach(function (node) { node.classList.add('header-separator'); });
         var header = Prefs.get().homeHeader || {};
         home.classList.toggle('music-only-header', visible.length === 1 && visible[0] === $('music-bar'));
-        home.classList.toggle('stats-third-header', Number(header.music && header.music.position) === 3);
+        home.classList.toggle('music-right-header', Number(header.music && header.music.position) === 3);
         fitSoloHeaderRowToStats();
     }
 
@@ -2510,7 +2510,7 @@
         var contentWidth = (stats.lastElementChild.getBoundingClientRect().right -
             stats.firstElementChild.getBoundingClientRect().left) / scale;
         if (contentWidth <= 0) return;
-        home.style.setProperty('--solo-row-width', (contentWidth + 48).toFixed(2) + 'px');
+        home.style.setProperty('--solo-row-width', (contentWidth + 24).toFixed(2) + 'px');
         if (window.Music && Music.renderBar) Music.renderBar();
     }
 

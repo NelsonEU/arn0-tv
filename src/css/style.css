@@ -229,26 +229,25 @@ h1, h2 {
     width: 1628px;
 }
 
-/* Solo music occupies the rightmost of the three header zones, below the optional stats line.
-   Share that zone's width and right edge so both rows start in the same place. */
+/* Solo music stays compact and right-aligned beneath the optional system-stats line. */
 #home.music-only-header {
-    --solo-header-left: calc(var(--edge) + 1144px);
-    --solo-header-width: 536px;
-    --solo-row-width: 408px;
+    --solo-row-width: 384px;
 }
 
 html.tiles-compact #home.music-only-header {
-    --solo-header-left: calc(var(--edge) + 1104px);
-    --solo-header-width: 524px;
-    --solo-row-width: 396px;
+    --solo-row-width: 372px;
 }
 
 #home.music-only-header .clock {
-    left: var(--solo-header-left);
-    right: auto;
-    width: var(--solo-header-width);
-    justify-content: flex-start;
+    left: auto;
+    right: calc(100% - var(--edge) - 1680px);
+    width: var(--solo-row-width);
+    justify-content: flex-end;
     padding: 12px 0;
+}
+
+html.tiles-compact #home.music-only-header .clock {
+    right: calc(100% - var(--edge) - 1628px);
 }
 
 /* Transparent: weather/music are direct flex items of .clock (not a sub-group), so they share
@@ -337,11 +336,16 @@ html.tiles-compact #home.music-only-header {
     gap: 14px;
 }
 
+#home.music-right-header .music-bar {
+    justify-content: flex-end;
+    padding-right: 0;
+}
+
 #home.music-only-header .music-bar {
     flex: 0 0 var(--solo-row-width);
     width: var(--solo-row-width);
     justify-content: flex-start;
-    padding: 0 24px;
+    padding: 0 0 0 24px;
     gap: 0;
 }
 
@@ -395,23 +399,10 @@ html.tiles-compact #home.music-only-header {
     right: calc(100% - var(--edge) - 1628px);
 }
 
-/* When Music occupies the right slot, anchor stats to the slot and use its same 24px content inset. */
-#home.stats-third-header .home-system {
-    left: calc(var(--edge) + 1144px);
-    right: auto;
-    padding-left: 24px;
-}
-
-html.tiles-compact #home.stats-third-header .home-system {
-    left: calc(var(--edge) + 1104px);
-}
-
 #home.music-only-header .home-system {
-    left: var(--solo-header-left);
-    right: auto;
     width: var(--solo-row-width);
     box-sizing: border-box;
-    padding: 0 24px;
+    padding: 0 0 0 24px;
     justify-content: flex-start;
 }
 
