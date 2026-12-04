@@ -222,15 +222,37 @@ h1, h2 {
 }
 
 /* Clock, Weather and Music split the row evenly (flex: 1 1 0 below) and each centres its own
-   content within its own share — so losing one zone gives the rest more room and re-centres
-   them within it, rather than leaving a hole where the missing zone used to be. */
+   content within its own share — so hiding a zone re-centres the remaining items. Solo music
+   uses a separate compact layout below the system-stats area. */
 .tiles-compact .clock {
     --home-gutter: 28px;
     width: 1628px;
 }
 
+/* Solo music occupies the rightmost of the three header zones, below the optional stats line.
+   Share that zone's width and right edge so both rows start in the same place. */
+#home.music-only-header {
+    --solo-header-left: calc(var(--edge) + 1144px);
+    --solo-header-width: 536px;
+    --solo-row-width: 408px;
+}
+
+html.tiles-compact #home.music-only-header {
+    --solo-header-left: calc(var(--edge) + 1104px);
+    --solo-header-width: 524px;
+    --solo-row-width: 396px;
+}
+
+#home.music-only-header .clock {
+    left: var(--solo-header-left);
+    right: auto;
+    width: var(--solo-header-width);
+    justify-content: flex-start;
+    padding: 12px 0;
+}
+
 /* Transparent: weather/music are direct flex items of .clock (not a sub-group), so they share
-   the same row and the same even 3-way (or 2-way, or solo) split as the clock. */
+   the same row and equal split as the clock when multiple items are visible. */
 .home-chrome {
     display: contents;
 }
@@ -315,6 +337,46 @@ h1, h2 {
     gap: 14px;
 }
 
+#home.music-only-header .music-bar {
+    flex: 0 0 var(--solo-row-width);
+    width: var(--solo-row-width);
+    justify-content: flex-start;
+    padding: 0 24px;
+    gap: 0;
+}
+
+#home.music-only-header .music-meta {
+    flex: 1 1 0;
+    width: 0;
+    margin-left: 16px;
+}
+
+#home.music-only-header .music-controls {
+    gap: 6px;
+}
+
+#home.music-only-header .music-btn {
+    width: 36px;
+    height: 36px;
+}
+
+#home.music-only-header .music-btn svg {
+    top: 8px;
+    left: 8px;
+    width: 20px;
+    height: 20px;
+}
+
+#home.music-only-header .music-now-title {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#home.music-only-header .music-now-artist {
+    font-size: 17px;
+    font-weight: 400;
+}
+
 /* Settings → Appearance → System stats (off by default): a single plain-text line, above the
    clock/weather/music plate (which starts at top: 88px), right-aligned to the plate's own right
    edge (not the screen edge) so it reads as belonging to it — no card, no background. */
@@ -331,6 +393,26 @@ h1, h2 {
 
 .tiles-compact .home-system {
     right: calc(100% - var(--edge) - 1628px);
+}
+
+/* When Music occupies the right slot, anchor stats to the slot and use its same 24px content inset. */
+#home.stats-third-header .home-system {
+    left: calc(var(--edge) + 1144px);
+    right: auto;
+    padding-left: 24px;
+}
+
+html.tiles-compact #home.stats-third-header .home-system {
+    left: calc(var(--edge) + 1104px);
+}
+
+#home.music-only-header .home-system {
+    left: var(--solo-header-left);
+    right: auto;
+    width: var(--solo-row-width);
+    box-sizing: border-box;
+    padding: 0 24px;
+    justify-content: flex-start;
 }
 
 .home-system.hidden {
@@ -918,7 +1000,8 @@ html.tiles-compact #home.home-apps-multi .input .port {
     height: 50px;
 }
 
-.quick-item .quick-tile.add-tile svg {
+.quick-item .quick-tile.add-tile svg,
+.quick-item .quick-tile.all-tile svg {
     position: static;
     top: auto;
     left: auto;
@@ -1023,7 +1106,8 @@ html.tiles-compact .quick-item .quick-tile svg.quick-off-icon {
     height: 42px;
 }
 
-html.tiles-compact .quick-item .quick-tile.add-tile svg {
+html.tiles-compact .quick-item .quick-tile.add-tile svg,
+html.tiles-compact .quick-item .quick-tile.all-tile svg {
     position: static;
     top: auto;
     left: auto;
@@ -1212,7 +1296,12 @@ html.tiles-compact .quick-home-badge {
     /* Same wash as the clock plate. */
     background: var(--home-plate);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-    transition: box-shadow 40ms linear, color 40ms linear;
+    transition: opacity 220ms ease, box-shadow 40ms linear, color 40ms linear;
+}
+
+#home.gear-idle-hidden .gear:not(.focused) {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .tiles-compact .gear {
@@ -1277,6 +1366,7 @@ html.tiles-compact .quick-home-badge {
 }
 
 .marquee-track > span {
+    flex: 0 0 auto;
     padding-right: 48px;
 }
 

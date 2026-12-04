@@ -962,9 +962,6 @@
         else play();
     }
 
-    // Match .marquee-track > span padding-right: this gap separates the duplicated copies.
-    var MARQUEE_GAP_PX = 48;
-
     function barVisible() {
         var bar = document.getElementById('music-bar');
         return !!(bar && !bar.classList.contains('hidden'));
@@ -981,16 +978,20 @@
         var loop = !!opts.loop;
         var force = !!opts.force;
         var key = (animate ? (loop ? 'loop|' : 'scroll|') : 'static|') + (text || '');
-        if (!force && el.getAttribute('data-marquee') === key) return;
+        var widthKey = String(el.clientWidth);
+        if (!force && el.getAttribute('data-marquee') === key &&
+            el.getAttribute('data-marquee-width') === widthKey) return;
         el.classList.remove('scroll', 'marquee-loop');
         el.innerHTML = '';
         if (!text) {
             el.setAttribute('data-marquee', key);
+            el.setAttribute('data-marquee-width', String(el.clientWidth));
             return;
         }
         if (!animate) {
             el.textContent = text;
             el.setAttribute('data-marquee', key);
+            el.setAttribute('data-marquee-width', String(el.clientWidth));
             return;
         }
         var track = document.createElement('div');
@@ -1003,10 +1004,12 @@
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 if (!el.contains(track)) return;
-                // The first copy includes the 48px inter-copy gap; don't marquee text that itself fits.
-                if (track.scrollWidth <= el.clientWidth + MARQUEE_GAP_PX + 1) {
+                // Measure the non-shrinking text span itself; the track can report only its clipped
+                // viewport width on some TV engines, making overflowing text look like it fits.
+                if (span.scrollWidth <= el.clientWidth + 1) {
                     el.textContent = text;
                     el.setAttribute('data-marquee', key);
+                    el.setAttribute('data-marquee-width', String(el.clientWidth));
                     return;
                 }
                 var copy = span.cloneNode(true);
@@ -1031,6 +1034,7 @@
                 }
                 el.classList.add('scroll');
                 el.setAttribute('data-marquee', key);
+                el.setAttribute('data-marquee-width', String(el.clientWidth));
             });
         });
     }

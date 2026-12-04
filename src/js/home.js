@@ -538,6 +538,19 @@
         return wrap;
     }
 
+    // Fixed "All apps" tile after the picks: open any installed app without pinning a shortcut.
+    function quickAllAppsTile() {
+        var wrap = el('div', 'quick-item quick-all');
+        var face = el('div', 'tile quick-tile all-tile');
+        face.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/>' +
+            '<rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>' +
+            '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
+        wrap.appendChild(face);
+        wrap.appendChild(el('div', 'label', 'All apps'));
+        wrap._item = { kind: 'all' };
+        return wrap;
+    }
+
     function addQuickPickTile() {
         var wrap = el('div', 'quick-item quick-add');
         var face = el('div', 'tile quick-tile add-tile');
@@ -641,9 +654,7 @@
     }
 
     function fitAllConsoleNames() {
-        var row = $('inputs-row');
-        if (!row) return;
-        UI.children(row).forEach(function (wrap) {
+        UI.children($('inputs-row')).concat(UI.children($('apps-row'))).forEach(function (wrap) {
             if (wrap._name) fitConsoleName(wrap._name);
         });
     }
@@ -907,8 +918,8 @@
     function consoleManageLi(input, index) {
         var li = el('li', 'setting-row setting-row-action');
         li.appendChild(el('span', 'setting-label', input.label || ('HDMI ' + input.hdmi)));
-        li.appendChild(el('span', 'setting-value',
-            'HDMI ' + input.hdmi + (input.hidden ? ' · hidden' : '')));
+        li.appendChild(el('span', 'setting-value', input.app ? 'App'
+            : 'HDMI ' + input.hdmi + (input.hidden ? ' · hidden' : '')));
         li._item = { kind: 'console-manage', index: index };
         return li;
     }
@@ -1074,26 +1085,65 @@
         return Prefs.get().home || cfg.apps || [];
     }
 
+    // The Apps row may hold consoles too: a stored entry with an hdmi port is a console.
     function homeItems() {
-        return Apps.curated(state.apps, { apps: homeEntries() });
+        var seen = {};
+        var out = [];
+        homeEntries().forEach(function (entry) {
+            if (entry.hdmi != null) {
+                out.push(Object.assign({}, entry, { kind: 'input' }));
+                return;
+            }
+            var item = Apps.curated(state.apps, { apps: [entry] })[0];
+            if (!item || (item.id && seen[item.id])) return;
+            if (item.id) seen[item.id] = true;
+            out.push(item);
+        });
+        return out;
+    }
+
+    function homeEntryFromItem(i) {
+        if (i.kind === 'input' || i.hdmi != null) {
+            var con = Object.assign({}, i);
+            delete con.kind;
+            delete con.hidden;
+            delete con.app;
+            return con;
+        }
+        if (i.kind === 'tvsettings' || i.action === 'tvsettings') {
+            return {
+                action: 'tvsettings',
+                label: i.label || 'TV Settings',
+                brand: 'tvsettings'
+            };
+        }
+        var entry = { id: i.id, label: i.label };
+        if (i.brand) entry.brand = i.brand.key;
+        if (i.iconPad) entry.iconPad = i.iconPad;
+        return entry;
     }
 
     function setHomeItems(items) {
-        Prefs.get().home = items.map(function (i) {
-            if (i.kind === 'tvsettings' || i.action === 'tvsettings') {
-                return {
-                    action: 'tvsettings',
-                    label: i.label || 'TV Settings',
-                    brand: 'tvsettings'
-                };
-            }
-            var entry = { id: i.id, label: i.label };
-            if (i.brand) entry.brand = i.brand.key;
-            if (i.iconPad) entry.iconPad = i.iconPad;
-            return entry;
-        });
+        Prefs.get().home = items.map(homeEntryFromItem);
         Prefs.save();
         renderHome();
+    }
+
+    // Consoles-row entries flagged app:true are apps; resolve them to a normal app item.
+    function inputsRowAppItem(entry) {
+        var plain = Object.assign({}, entry);
+        delete plain.app;
+        var item = Apps.curated(state.apps, { apps: [plain] })[0];
+        if (!item) {
+            item = {
+                kind: 'app',
+                id: entry.id,
+                label: entry.label || 'App',
+                brand: findBrand(entry.brand || ''),
+                iconPath: ''
+            };
+        }
+        return item;
     }
 
     function appsForHome() {
@@ -1188,6 +1238,7 @@
         if (!row2) return;
         row2.innerHTML = '';
         quickPicksForHome().forEach(function (pick, i) { row2.appendChild(quickPickTile(pick, i)); });
+        row2.appendChild(quickAllAppsTile());
         if (quickPicksForHome().length < quickCapacity()) {
             row2.appendChild(addQuickPickTile(false));
         }
@@ -1211,10 +1262,13 @@
 
         if (mode === 'consoles') {
             row2.className = 'row-track';
-            visible.forEach(function (input) { row2.appendChild(inputTile(input)); });
+            visible.forEach(function (input) {
+                row2.appendChild(input.app ? appTile(inputsRowAppItem(input)) : inputTile(input));
+            });
         } else if (mode === 'quick') {
             row2.className = 'row-track quick-grid';
             quickPicksForHome().forEach(function (pick, i) { row2.appendChild(quickPickTile(pick, i)); });
+            row2.appendChild(quickAllAppsTile());
             if (quickPicksForHome().length < quickCapacity()) {
                 row2.appendChild(addQuickPickTile(false));
             }
@@ -1243,13 +1297,17 @@
         if (UI.resetScroll) UI.resetScroll(row);
         if (UI.resetScroll) UI.resetScroll(row2);
         row.innerHTML = '';
-        items.forEach(function (item) { row.appendChild(appTile(item)); });
+        items.forEach(function (item) {
+            row.appendChild(item.kind === 'input' ? inputTile(item) : appTile(item));
+        });
         row.appendChild(allAppsTile());
         if (mode === 'consoles' && !empty && !consoling) row2.appendChild(addConsoleTile(false));
         if (reserveAdd) row.appendChild(addConsoleTile(true));
         section2.classList.toggle('hidden', mode === 'hidden' || (mode === 'consoles' && empty));
         section2.classList.toggle('quick-picks', mode === 'quick');
-        section2.querySelector('h2').textContent = mode === 'quick' ? 'Quick picks' : 'Consoles';
+        var mixed = visible.some(function (input) { return input.app; });
+        section2.querySelector('h2').textContent = mode === 'quick' ? 'Quick picks'
+            : (mixed ? 'Consoles & apps' : 'Consoles');
         applyMovingClass();
         applyInputStatus();
         syncAllShelfMore();
@@ -1286,10 +1344,14 @@
         var item = el && el._item;
         if (!canRearrange(item)) return -1;
         if (item.kind === 'quick-pick') return item.index;
-        if (item.kind === 'input') {
+        if (el.parentNode === $('inputs-row')) {
+            var pos = UI.children($('inputs-row')).indexOf(el);
             var list = inputsForHome();
+            var vis = -1;
             for (var i = 0; i < list.length; i++) {
-                if (!list[i].hidden && list[i].hdmi === item.hdmi) return i;
+                if (list[i].hidden) continue;
+                vis++;
+                if (vis === pos) return i;
             }
             return -1;
         }
@@ -1359,8 +1421,8 @@
             holdEl = null;
             var idx = rearrangeIndexFor(target);
             if (idx < 0) return;
-            var kind = target._item.kind === 'input' ? 'input'
-                : (target._item.kind === 'quick-pick' ? 'quick' : 'app');
+            var kind = target._item.kind === 'quick-pick' ? 'quick'
+                : (target.parentNode === $('inputs-row') ? 'input' : 'app');
             beginRearrange(kind, idx);
         }, HOLD_MS);
     }
@@ -1532,11 +1594,12 @@
 
     // Same console menu as Settings; edits stay in the working copy until OK / Back.
     function openConsoleOptions() {
-        if (!rearrange.active || rearrange.kind !== 'input' || rearrange.index < 0) return true;
+        if (!rearrange.active || rearrange.kind === 'quick' || rearrange.index < 0) return true;
         if (!window.SettingsConsoles || !SettingsConsoles.openMenu) return true;
         var idx = rearrange.index;
         SettingsConsoles.openMenu(idx, {
             noMove: true,
+            noHide: rearrange.kind === 'app',
             getList: function () { return rearrange.items; },
             apply: function (list) {
                 rearrange.items = list;
@@ -1547,6 +1610,63 @@
             }
         });
         return true;
+    }
+
+    // ▲ while rearranging: console options (consoles only) and moving to the other row.
+    function openRearrangeOptions() {
+        if (!rearrange.active || rearrange.kind === 'quick') return true;
+        var item = rearrange.items[rearrange.index];
+        if (!item) return true;
+        var isConsole = item.hdmi != null;
+        var fromApps = rearrange.kind === 'app';
+        var options = [];
+        if (isConsole) {
+            options.push({ label: 'Console options', kind: 'action', run: openConsoleOptions });
+        }
+        options.push({
+            label: fromApps ? 'Move to Consoles row' : 'Move to Apps row',
+            kind: 'action',
+            run: moveToOtherRow
+        });
+        options.push({ label: 'Cancel', kind: 'action', current: true });
+        UI.menu(item.label || 'Item', options);
+        return true;
+    }
+
+    // Both rows can hold apps and consoles; this swaps a tile between them.
+    function moveToOtherRow() {
+        if (!rearrange.active || rearrange.kind === 'quick') return;
+        var fromApps = rearrange.kind === 'app';
+        var item = rearrange.items[rearrange.index];
+        if (!item) return;
+        if (fromApps && rearrange.items.length <= 1) {
+            UI.toast('Home needs at least one item in the Apps row');
+            if (window.Sound) Sound.play('edge');
+            return;
+        }
+        var rest = rearrange.items.slice();
+        rest.splice(rearrange.index, 1);
+        endRearrange();
+        var prefs = Prefs.get();
+        if (fromApps) {
+            var moved = homeEntryFromItem(item);
+            if (item.hdmi == null) moved.app = true;
+            var list = inputs().slice();
+            list.push(moved);
+            prefs.home = rest.map(homeEntryFromItem);
+            prefs.inputs = list;
+        } else {
+            var entry = homeEntryFromItem(item.app ? inputsRowAppItem(item) : item);
+            prefs.inputs = rest;
+            prefs.home = homeEntries().concat([entry]);
+        }
+        Prefs.save();
+        renderHome();
+        var where = fromApps ? 'Consoles row' : 'Apps row';
+        UI.toast('Moved to ' + where + (fromApps && shelfMode() !== 'consoles'
+            ? ' (lower shelf is not set to Consoles)' : ''));
+        if (UI.refreshHints) UI.refreshHints();
+        if (window.Sound) Sound.play('ok');
     }
 
     // A console Quick pick caches its own label/brand/color/method at add time (so the shelf
@@ -1589,6 +1709,23 @@
             }
         });
         return true;
+    }
+
+    var GEAR_IDLE_MS = 3000;
+    var gearIdleTimer = null;
+
+    function resetGearIdleTimer() {
+        var home = $('home');
+        if (!home) return;
+        home.classList.remove('gear-idle-hidden');
+        clearTimeout(gearIdleTimer);
+        gearIdleTimer = setTimeout(function () {
+            if (!UI.isVisible('home')) return;
+            var gear = $('gear');
+            if (gear && !gear.classList.contains('focused')) {
+                home.classList.add('gear-idle-hidden');
+            }
+        }, GEAR_IDLE_MS);
     }
 
     function isTopChrome(el) {
@@ -1662,7 +1799,7 @@
     }
 
     function openQuickConsoles() {
-        var list = inputs().filter(function (input) { return !input.hidden; });
+        var list = inputs().filter(function (input) { return !input.hidden && !input.app; });
         var rows = list.map(function (input) {
             return {
                 label: input.label,
@@ -1701,6 +1838,39 @@
             }
         });
         quickActionMenu('Add console shortcut', rows, { onBack: quickPickerRoot });
+    }
+
+    // The Consoles row takes consoles and apps alike.
+    function openAddToConsoleRow() {
+        UI.menu('Add to Consoles row', [
+            { label: 'Console', value: 'HDMI input', run: function () {
+                if (window.SettingsConsoles && SettingsConsoles.add) SettingsConsoles.add();
+            } },
+            { label: 'App', value: 'Browse', run: openAddAppToConsoleRow },
+            { label: 'Cancel', kind: 'action' }
+        ]);
+    }
+
+    function openAddAppToConsoleRow() {
+        var apps = Apps.allSorted(state.apps, state.showEverything);
+        if (!apps.length) {
+            UI.toast('No apps available yet');
+            return;
+        }
+        quickActionMenu('Add app', apps.map(function (app) {
+            return {
+                label: app.label,
+                run: function () {
+                    var entry = { app: true, id: app.id, label: app.label };
+                    if (app.brand) entry.brand = app.brand.key;
+                    var list = inputs().slice();
+                    list.push(entry);
+                    setInputs(list);
+                    UI.toast('Added ' + app.label);
+                    if (window.Sound) Sound.play('ok');
+                }
+            };
+        }), { onBack: openAddToConsoleRow });
     }
 
     function openQuickApps() {
@@ -2035,9 +2205,7 @@
         else if (item.kind === 'input') openInput(item);
         else if (item.kind === 'quick-pick') runQuickPick(item.pick);
         else if (item.kind === 'quick-pick-add') quickPickerRoot();
-        else if (item.kind === 'add-console') {
-            if (window.SettingsConsoles && SettingsConsoles.add) SettingsConsoles.add();
-        }
+        else if (item.kind === 'add-console') openAddToConsoleRow();
         else if (item.kind === 'settings') UI.show('settings');
         else if (item.kind === 'music') {
             if (item.action === 'toggle') Music.toggle();
@@ -2063,7 +2231,7 @@
     }
 
     function applyInputStatus() {
-        UI.children($('inputs-row')).forEach(function (tile) {
+        UI.children($('inputs-row')).concat(UI.children($('apps-row'))).forEach(function (tile) {
             if (!tile._item || tile._item.kind !== 'input') return;
             var on = state.hdmi[tile._item.hdmi] === true;
             if (tile._dot) tile._dot.classList.toggle('on', on);
@@ -2317,6 +2485,33 @@
             return (parseInt(a.style.order, 10) || 0) - (parseInt(b.style.order, 10) || 0);
         });
         visible.slice(1).forEach(function (node) { node.classList.add('header-separator'); });
+        var header = Prefs.get().homeHeader || {};
+        home.classList.toggle('music-only-header', visible.length === 1 && visible[0] === $('music-bar'));
+        home.classList.toggle('stats-third-header', Number(header.music && header.music.position) === 3);
+        fitSoloHeaderRowToStats();
+    }
+
+    // Give the solo music row the stats row's natural width, without spreading its labels.
+    function fitSoloHeaderRowToStats() {
+        var home = $('home');
+        if (!home) return;
+        if (!home.classList.contains('music-only-header')) {
+            home.style.removeProperty('--solo-row-width');
+            return;
+        }
+        if (home.style.getPropertyValue('--solo-row-width')) return;
+        var stats = $('home-system');
+        if (!stats || stats.classList.contains('hidden') || !stats.firstElementChild ||
+            !stats.lastElementChild) return;
+        var stage = $('stage');
+        var scale = stage && stage.offsetWidth
+            ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
+        if (!scale) scale = 1;
+        var contentWidth = (stats.lastElementChild.getBoundingClientRect().right -
+            stats.firstElementChild.getBoundingClientRect().left) / scale;
+        if (contentWidth <= 0) return;
+        home.style.setProperty('--solo-row-width', (contentWidth + 48).toFixed(2) + 'px');
+        if (window.Music && Music.renderBar) Music.renderBar();
     }
 
     // Shrinks a day's max/min text just enough to fit its column (Fahrenheit's 3-digit highs —
@@ -2389,6 +2584,8 @@
             'Storage: ' + (usable
                 ? SystemInfo.gbPair(unit.capacity - unit.availableCapacity, unit.capacity)
                 : 'n/a'));
+
+        fitSoloHeaderRowToStats();
 
         // Once, not every tick: tells us from a real device whether this TV's sandboxed
         // systeminfo supports these aspects at all (see Settings → Advanced → System for detail).
@@ -2486,6 +2683,7 @@
             // Catches photo / live changes made in Settings so Quick picks thumbnails
             // reflect them as soon as Home is shown again (not just on the next app refresh).
             onShow: function () {
+                resetGearIdleTimer();
                 if (shelfMode() === 'quick') renderHome();
                 tickSystemStats();
                 fitWeekTemps();
@@ -2493,7 +2691,7 @@
             hints: function () {
                 if (rearrange.active) {
                     var moveHints = [['◀▶', 'Move'], ['▼', 'Remove']];
-                    if (rearrange.kind === 'input' && rearrange.index >= 0) {
+                    if (rearrange.kind !== 'quick' && rearrange.index >= 0) {
                         moveHints.push(['▲', 'Options']);
                     } else if (rearrange.kind === 'quick' && rearrange.index >= 0) {
                         var pickMoving = rearrange.items[rearrange.index];
@@ -2556,8 +2754,8 @@
                     if (k === KEY.RIGHT) return rearrangeMove(1);
                     if (k === KEY.DOWN) return rearrangeRemove();
                     if (k === KEY.UP) {
-                        if (rearrange.kind === 'input' && rearrange.index >= 0) {
-                            return openConsoleOptions();
+                        if (rearrange.kind !== 'quick' && rearrange.index >= 0) {
+                            return openRearrangeOptions();
                         }
                         if (rearrange.kind === 'quick' && rearrange.index >= 0) {
                             var movingItem = rearrange.items[rearrange.index];
@@ -2593,6 +2791,7 @@
                 return false;
             },
             onFocus: function (el) {
+                resetGearIdleTimer();
                 if (window.Music) {
                     if (isMusicControl(el)) Music.showFull();
                     else if (Music.releaseFull) Music.releaseFull();
@@ -2602,6 +2801,14 @@
             }
         });
         $('gear')._item = { kind: 'settings' };
+
+        document.addEventListener('keydown', function (e) {
+            if (!UI.isVisible('home')) return;
+            if (e.keyCode === KEY.UP || e.keyCode === KEY.DOWN ||
+                e.keyCode === KEY.LEFT || e.keyCode === KEY.RIGHT) {
+                resetGearIdleTimer();
+            }
+        });
 
         document.addEventListener('keyup', function (e) {
             if (e.keyCode !== KEY.ENTER) return;

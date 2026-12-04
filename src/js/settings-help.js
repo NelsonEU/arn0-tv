@@ -20,8 +20,9 @@
                     'without moving either row.',
                 'Use Settings → Home & Appearance → Lower shelf to show Consoles, Quick picks, or no lower shelf.',
                 'Hold OK on an app, console, or Quick pick to pick it up. Use ◀▶ to move it, then OK or Back ' +
-                    'to place it. ▼ removes it from Home. For consoles, ▲ opens options such as rename, logo, ' +
-                    'HDMI port, and remove.',
+                    'to place it. ▼ removes it from Home. ▲ moves an app or console to the other row; for consoles it ' +
+                    'also opens options such as rename, logo, HDMI port, and remove. The + tile on the Consoles row ' +
+                    'adds a console or an app, and Quick picks ends with an All apps tile.',
                 'Removing an app from Home only removes its Home tile; it remains installed and available in ' +
                     'All apps. Removing a console or Quick pick removes that shortcut. Consoles can be added ' +
                     'again in Settings → Home & Appearance → Consoles; Quick picks can be added again from the + tile.',

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Home
+- The Apps row and Consoles row can each hold apps and consoles; hold OK on a tile, then press ▲ → Move to the other row
+- The Consoles row's + tile can add an app as well as a console
+- Quick picks end with an All apps tile, so any app can be opened without pinning a shortcut
+
 ## 0.9.6
 
 ### Home

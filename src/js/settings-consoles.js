@@ -105,6 +105,19 @@
         var edit = function (change) { editInputs(change, opts); };
         var reopen = function () { openMenu(i, opts); };
 
+        // Apps sharing the Consoles row only support Remove.
+        if (c.app) {
+            UI.menu(c.label || 'App', [
+                {
+                    label: 'Remove',
+                    kind: 'danger',
+                    run: function () { edit(function (l) { l.splice(i, 1); }); }
+                },
+                { label: 'Cancel', kind: 'action' }
+            ]);
+            return;
+        }
+
         // Submenus: ◀ returns here; Back cancels the whole menu stack.
         function sub(title, options) {
             UI.menu(title, options, { onBack: reopen });
@@ -226,6 +239,11 @@
             },
             { label: 'Cancel', kind: 'action' }
         ];
+        if (opts.noHide) {
+            options = options.filter(function (o) {
+                return o.label !== 'Hide from Home' && o.label !== 'Show on Home';
+            });
+        }
         UI.menu(c.label, options);
     }
 
