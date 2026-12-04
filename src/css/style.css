@@ -1309,12 +1309,12 @@ html.tiles-compact .quick-home-badge {
     pointer-events: none;
 }
 
-#home.gear-idle-hidden .quick-all.focused:not(.moving) .quick-tile {
+#home .quick-all.idle-highlight-hidden .quick-tile {
     transform: none;
     box-shadow: none;
 }
 
-#home.gear-idle-hidden .quick-all.focused:not(.moving) .label {
+#home .quick-all.idle-highlight-hidden .label {
     color: var(--faint);
 }
 

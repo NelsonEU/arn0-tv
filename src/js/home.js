@@ -1752,17 +1752,25 @@
 
     var GEAR_IDLE_MS = 3000;
     var gearIdleTimer = null;
+    var idleHighlightEl = null;
 
     function resetGearIdleTimer() {
         var home = $('home');
         if (!home) return;
+        if (idleHighlightEl) idleHighlightEl.classList.remove('idle-highlight-hidden');
+        idleHighlightEl = null;
         home.classList.remove('gear-idle-hidden');
         clearTimeout(gearIdleTimer);
         gearIdleTimer = setTimeout(function () {
-            if (!UI.isVisible('home')) return;
+            if (!UI.isVisible('home') || rearrange.active) return;
             var gear = $('gear');
             if (gear && !gear.classList.contains('focused')) {
                 home.classList.add('gear-idle-hidden');
+            }
+            var quickAllApps = home.querySelector('.quick-all.focused');
+            if (quickAllApps) {
+                quickAllApps.classList.add('idle-highlight-hidden');
+                idleHighlightEl = quickAllApps;
             }
         }, GEAR_IDLE_MS);
     }
