@@ -10,6 +10,7 @@ test('new shelf preferences keep Consoles as the non-breaking default', function
     assert.equal(prefs.shelfMode, 'consoles');
     assert.equal(prefs.quickRows, 1);
     assert.deepEqual(Array.from(prefs.quickPicks), []);
+    assert.equal(prefs.quickAllAppsPosition, null);
 });
 
 test('clock layout and wallpaper dimming have readable defaults', function () {
@@ -37,7 +38,8 @@ test('all new appearance and Home visibility preferences survive a reload', func
                 homePlate: false
             },
             appsVisible: false,
-            shelfLabelsVisible: false
+            shelfLabelsVisible: false,
+            quickAllAppsPosition: 0
         }
     });
     var prefs = ctx.Prefs.get();
@@ -52,6 +54,7 @@ test('all new appearance and Home visibility preferences survive a reload', func
     assert.equal(prefs.appearance.homePlate, false);
     assert.equal(prefs.appsVisible, false);
     assert.equal(prefs.shelfLabelsVisible, false);
+    assert.equal(prefs.quickAllAppsPosition, 0);
 });
 
 test('Top Home positions and visibility load independently of appearance settings', function () {

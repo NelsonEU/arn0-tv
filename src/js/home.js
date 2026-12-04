@@ -6,6 +6,7 @@
     var REFRESH_AFTER_MS = 5 * 60 * 1000;
     var GRID_COLS = 5;
     var QUICK_MAX = 23;
+    var QUICK_ALL_APPS_TYPE = 'all-apps';
 
     var cfg = window.LAUNCHER_CONFIG;
     var log = DevLog.log;
@@ -538,8 +539,8 @@
         return wrap;
     }
 
-    // Fixed "All apps" tile after the picks: open any installed app without pinning a shortcut.
-    function quickAllAppsTile() {
+    // Movable system tile: open All apps without pinning a shortcut.
+    function quickAllAppsTile(index) {
         var wrap = el('div', 'quick-item quick-all');
         var face = el('div', 'tile quick-tile all-tile');
         face.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/>' +
@@ -547,7 +548,7 @@
             '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
         wrap.appendChild(face);
         wrap.appendChild(el('div', 'label', 'All apps'));
-        wrap._item = { kind: 'all' };
+        wrap._item = { kind: 'quick-all-apps', index: index };
         return wrap;
     }
 
@@ -748,6 +749,19 @@
         return Array.isArray(Prefs.get().quickPicks) ? Prefs.get().quickPicks : [];
     }
 
+    function isQuickAllApps(item) {
+        return !!(item && item.type === QUICK_ALL_APPS_TYPE);
+    }
+
+    function quickItemsWithAllApps() {
+        var items = quickPicks().slice();
+        var savedPosition = Prefs.get().quickAllAppsPosition;
+        var position = typeof savedPosition === 'number' && savedPosition >= 0
+            ? Math.min(Math.floor(savedPosition), items.length) : items.length;
+        items.splice(position, 0, { type: QUICK_ALL_APPS_TYPE, label: 'All apps' });
+        return items;
+    }
+
     // Settings → Home → Quick picks: a plain list with Remove, for managing without going to Home.
     // ---------- Settings → Home → Quick picks: a dedicated list with hold-OK to move,
     // mirroring the Home tile convention (tap = act, hold = pick up, ▲▼ = move, OK/Back = drop).
@@ -903,7 +917,27 @@
     }
 
     function setQuickPicks(list) {
-        Prefs.get().quickPicks = list.slice(0, QUICK_MAX);
+        var prefs = Prefs.get();
+        var oldPicks = quickPicks();
+        var position = prefs.quickAllAppsPosition;
+        var wasAtEnd = typeof position !== 'number' || position >= oldPicks.length;
+        prefs.quickPicks = list.slice(0, QUICK_MAX);
+        if (wasAtEnd) prefs.quickAllAppsPosition = prefs.quickPicks.length;
+        else prefs.quickAllAppsPosition = Math.min(Math.floor(position), prefs.quickPicks.length);
+        Prefs.save();
+        renderHome();
+    }
+
+    function setQuickHomeLayout(items) {
+        var picks = [];
+        var position = 0;
+        items.forEach(function (item) {
+            if (isQuickAllApps(item)) position = picks.length;
+            else picks.push(item);
+        });
+        var prefs = Prefs.get();
+        prefs.quickPicks = picks.slice(0, QUICK_MAX);
+        prefs.quickAllAppsPosition = Math.min(position, prefs.quickPicks.length);
         Prefs.save();
         renderHome();
     }
@@ -1158,7 +1192,15 @@
 
     function quickPicksForHome() {
         if (rearrange.active && rearrange.kind === 'quick') return rearrange.items;
-        return quickPicks();
+        return quickItemsWithAllApps();
+    }
+
+    function appendQuickPicks(row) {
+        quickPicksForHome().forEach(function (item, index) {
+            if (isQuickAllApps(item)) row.appendChild(quickAllAppsTile(index));
+            else row.appendChild(quickPickTile(item, index));
+        });
+        if (quickPicks().length < quickCapacity()) row.appendChild(addQuickPickTile());
     }
 
     function appsCols() {
@@ -1237,11 +1279,7 @@
         var row2 = $('inputs-row');
         if (!row2) return;
         row2.innerHTML = '';
-        quickPicksForHome().forEach(function (pick, i) { row2.appendChild(quickPickTile(pick, i)); });
-        row2.appendChild(quickAllAppsTile());
-        if (quickPicksForHome().length < quickCapacity()) {
-            row2.appendChild(addQuickPickTile(false));
-        }
+        appendQuickPicks(row2);
         applyMovingClass();
         if (UI.isVisible('home')) UI.refresh();
     }
@@ -1267,11 +1305,7 @@
             });
         } else if (mode === 'quick') {
             row2.className = 'row-track quick-grid';
-            quickPicksForHome().forEach(function (pick, i) { row2.appendChild(quickPickTile(pick, i)); });
-            row2.appendChild(quickAllAppsTile());
-            if (quickPicksForHome().length < quickCapacity()) {
-                row2.appendChild(addQuickPickTile(false));
-            }
+            appendQuickPicks(row2);
         } else {
             row2.className = 'row-track';
         }
@@ -1337,13 +1371,13 @@
 
     function canRearrange(item) {
         return item && (item.kind === 'app' || item.kind === 'tvsettings' ||
-            item.kind === 'input' || item.kind === 'quick-pick');
+            item.kind === 'input' || item.kind === 'quick-pick' || item.kind === 'quick-all-apps');
     }
 
     function rearrangeIndexFor(el) {
         var item = el && el._item;
         if (!canRearrange(item)) return -1;
-        if (item.kind === 'quick-pick') return item.index;
+        if (item.kind === 'quick-pick' || item.kind === 'quick-all-apps') return item.index;
         if (el.parentNode === $('inputs-row')) {
             var pos = UI.children($('inputs-row')).indexOf(el);
             var list = inputsForHome();
@@ -1421,7 +1455,7 @@
             holdEl = null;
             var idx = rearrangeIndexFor(target);
             if (idx < 0) return;
-            var kind = target._item.kind === 'quick-pick' ? 'quick'
+            var kind = target._item.kind === 'quick-pick' || target._item.kind === 'quick-all-apps' ? 'quick'
                 : (target.parentNode === $('inputs-row') ? 'input' : 'app');
             beginRearrange(kind, idx);
         }, HOLD_MS);
@@ -1438,7 +1472,7 @@
                 rearrange.items = Apps.allSorted(state.apps, false).slice(0, 8);
             }
         } else if (kind === 'quick') {
-            rearrange.items = quickPicks().map(function (item) { return Object.assign({}, item); });
+            rearrange.items = quickItemsWithAllApps().map(function (item) { return Object.assign({}, item); });
         } else {
             // Shallow-copy each console so colour / method / etc. survive OK.
             rearrange.items = inputs().map(function (inp) {
@@ -1464,7 +1498,7 @@
         var items = rearrange.items;
         endRearrange();
         if (kind === 'app') setHomeItems(items);
-        else if (kind === 'quick') setQuickPicks(items);
+        else if (kind === 'quick') setQuickHomeLayout(items);
         else setInputs(items);
         if (UI.refreshHints) UI.refreshHints();
         if (window.Sound) Sound.play('ok');
@@ -1539,7 +1573,7 @@
             if (rearrange.index < 0) {
                 var wasQuick = rearrange.kind === 'quick';
                 endRearrange();
-                if (wasQuick) setQuickPicks(items);
+                if (wasQuick) setQuickHomeLayout(items);
                 else renderHome();
                 if (UI.refreshHints) UI.refreshHints();
                 if (window.Sound) Sound.play('ok');
@@ -1568,6 +1602,11 @@
         var items = rearrange.items;
         var idx = rearrange.index;
         if (idx < 0 || idx >= items.length) return true;
+        if (rearrange.kind === 'quick' && isQuickAllApps(items[idx])) {
+            UI.toast('All apps can be moved but not removed');
+            if (window.Sound) Sound.play('edge');
+            return true;
+        }
         if (rearrange.kind === 'app') {
             if (items.length <= 1) {
                 UI.toast('Home needs at least one app');
@@ -2201,7 +2240,7 @@
     function activateHome(item) {
         if (item.kind === 'app') launchApp(item);
         else if (item.kind === 'tvsettings') openTvSettings();
-        else if (item.kind === 'all') UI.show('all');
+        else if (item.kind === 'all' || item.kind === 'quick-all-apps') UI.show('all');
         else if (item.kind === 'input') openInput(item);
         else if (item.kind === 'quick-pick') runQuickPick(item.pick);
         else if (item.kind === 'quick-pick-add') quickPickerRoot();
@@ -2690,7 +2729,10 @@
             },
             hints: function () {
                 if (rearrange.active) {
-                    var moveHints = [['◀▶', 'Move'], ['▼', 'Remove']];
+                    var movingQuickItem = rearrange.kind === 'quick' && rearrange.items
+                        ? rearrange.items[rearrange.index] : null;
+                    var moveHints = [['◀▶', 'Move']];
+                    if (!isQuickAllApps(movingQuickItem)) moveHints.push(['▼', 'Remove']);
                     if (rearrange.kind !== 'quick' && rearrange.index >= 0) {
                         moveHints.push(['▲', 'Options']);
                     } else if (rearrange.kind === 'quick' && rearrange.index >= 0) {
@@ -2704,6 +2746,7 @@
                 var item = el && el._item;
                 var ok = 'Open';
                 if (item && item.kind === 'settings') ok = 'Settings';
+                else if (item && item.kind === 'quick-all-apps') ok = 'All apps';
                 else if (item && item.kind === 'music') {
                     if (item.action === 'next') ok = 'Next';
                     else if (item.action === 'prev') ok = 'Previous';
@@ -2713,7 +2756,7 @@
                 // ▲ Settings only when Up from gear/music opens Settings (not from apps/consoles).
                 var hints = [['OK', ok]];
                 if (isTopChrome(el)) hints.push(['▲', 'Settings']);
-                var rail = item && ['input', 'quick-pick', 'quick-pick-add'].indexOf(item.kind) >= 0
+                var rail = item && ['input', 'quick-pick', 'quick-pick-add', 'quick-all-apps'].indexOf(item.kind) >= 0
                     ? $('inputs-row')
                     : (item && ['app', 'tvsettings', 'all'].indexOf(item.kind) >= 0 ? $('apps-row') : null);
                 if (shelfOverflows(rail)) hints.push(['◀▶', 'Browse']);

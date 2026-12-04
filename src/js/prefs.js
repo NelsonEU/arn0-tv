@@ -129,7 +129,8 @@
             shelfLabelsVisible: true,   // Home: show Apps / lower-shelf headings
             shelfMode: 'consoles',      // 'consoles' | 'quick' | 'hidden'; existing installs keep Consoles
             quickRows: 1,                // legacy; rows are no longer forced, kept for old saves
-            quickPicks: []               // app / radio / playlist / background shortcut definitions
+            quickPicks: [],              // app / radio / playlist / background shortcut definitions
+            quickAllAppsPosition: null   // Quick picks: null means after the last shortcut
         };
     }
 
@@ -238,6 +239,9 @@
                     prefs.quickPicks = saved.quickPicks.filter(function (item) {
                         return item && ['app', 'radio', 'radio-list', 'soma', 'playlist', 'background', 'live-provider', 'console', 'screensaver', 'samsung-home', 'tvsettings'].indexOf(item.type) >= 0;
                     }).slice(0, 23);
+                }
+                if (typeof saved.quickAllAppsPosition === 'number' && saved.quickAllAppsPosition >= 0) {
+                    prefs.quickAllAppsPosition = Math.floor(saved.quickAllAppsPosition);
                 }
             } else {
                 var legacy = localStorage.getItem(LEGACY_WALLPAPER_KEY);
