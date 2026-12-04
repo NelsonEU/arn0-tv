@@ -427,6 +427,11 @@ html.tiles-compact #home.music-only-header .home-system {
     white-space: nowrap;
 }
 
+/* Fixed columns keep each stat's start position stable as its value changes. */
+#home-sys-cpu { flex: 0 0 102px; }
+#home-sys-mem { flex: 0 0 164px; }
+#home-sys-storage { flex: 0 0 190px; }
+
 .home-sys-item.warn { color: #e0a73e; }
 .home-sys-item.critical { color: #e05a4e; }
 
